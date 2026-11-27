@@ -1,1 +1,96 @@
-{"name":"t:sections.header.name","type":"header","sections":{"announcement-bar":{"type":"announcement-bar","blocks":{"announcement-bar-0":{"type":"announcement","settings":{"text":"Welcome to our store","link":""}}},"block_order":["announcement-bar-0"],"settings":{"auto_rotate":false,"change_slides_speed":5,"color_scheme":"scheme-1","show_line_separator":true,"show_social":false,"enable_country_selector":false,"enable_language_selector":false}},"header":{"type":"header","settings":{"logo_position":"middle-left","mobile_logo_position":"center","menu":"main-menu","menu_type_desktop":"dropdown","sticky_header_type":"on-scroll-up","show_line_separator":true,"color_scheme":"scheme-1","menu_color_scheme":"scheme-1","enable_country_selector":true,"enable_language_selector":true,"margin_bottom":0,"padding_top":20,"padding_bottom":20}}},"order":["announcement-bar","header"]}
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "name": "t:sections.header.name",
+  "type": "header",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "disabled": true,
+      "settings": {
+        "auto_rotate": false,
+        "change_slides_speed": 5,
+        "color_scheme": "scheme-1",
+        "show_line_separator": true,
+        "show_social": false,
+        "enable_country_selector": false,
+        "enable_language_selector": false
+      }
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "logo_position": "middle-left",
+        "mobile_logo_position": "center",
+        "menu": "main-menu",
+        "menu_type_desktop": "dropdown",
+        "sticky_header_type": "on-scroll-up",
+        "show_line_separator": true,
+        "color_scheme": "scheme-1",
+        "menu_color_scheme": "scheme-1",
+        "enable_country_selector": true,
+        "enable_language_selector": true,
+        "margin_bottom": 0,
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
+    },
+    "exp_announcement_X9jbUw": {
+      "type": "exp-announcement",
+      "name": "EXP Announcement Bar",
+      "settings": {
+        "display_state": "auto",
+        "start_datetime": "2026-11-25 00:00",
+        "end_datetime": "2026-12-12 23:59",
+        "timezone_offset": "+07:00",
+        "hide_when_ended": true,
+        "show_countdown": true,
+        "show_days": false,
+        "bar_link": "",
+        "open_in_new_tab": false,
+        "aria_label": "Pengumuman Promo & Hitung Mundur",
+        "active_badge_text": "PAYDAY 12.12",
+        "active_message": "<strong>Gajian Mega Sale!</strong> Diskon s/d <strong>70%</strong> + Gratis Ongkir Se-Indonesia",
+        "active_timer_label": "Berakhir dlm",
+        "upcoming_badge_text": "COMING SOON",
+        "upcoming_message": "Siap-siap War! <strong>12.12 Payday Sale Diskon s/d 70%</strong> — Masukkan keranjang dulu!",
+        "upcoming_timer_label": "mulai dalam",
+        "ended_badge_text": "BERAKHIR",
+        "ended_message": "Promo Payday 12.12 telah berakhir. Nantikan Gajian Sale bulan depan!",
+        "use_gradient_bg": true,
+        "active_bg_color": "#9F1239",
+        "active_bg_mid": "#E11D48",
+        "active_bg_end": "#EA580C",
+        "upcoming_bg_color": "#202020",
+        "ended_bg_color": "#252525",
+        "text_color": "#FFFFFF",
+        "active_badge_bg": "#FDE047",
+        "active_badge_text_color": "#881337",
+        "upcoming_badge_bg": "#23366D",
+        "ended_badge_bg": "#6C6B6B",
+        "badge_text_color": "#FFFFFF",
+        "active_timer_bg": "#9A1437",
+        "upcoming_timer_bg": "#E88924",
+        "timer_label_color": "#FFFFFF",
+        "timer_box_bg": "#FFFFFF",
+        "timer_box_text": "#BE123C",
+        "font_size_desktop": 13,
+        "font_size_mobile": 11,
+        "padding_y_desktop": 10,
+        "padding_y_mobile": 8
+      }
+    }
+  },
+  "order": [
+    "exp_announcement_X9jbUw",
+    "announcement-bar",
+    "header"
+  ]
+}

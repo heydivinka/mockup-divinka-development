@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "image_banner": {
@@ -26,36 +35,37 @@
         "heading",
         "button"
       ],
+      "disabled": true,
       "settings": {
         "image_overlay_opacity": 40,
         "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
         "image_behavior": "none",
+        "desktop_content_position": "bottom-center",
         "desktop_content_alignment": "center",
+        "show_text_box": false,
         "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
         "stack_images_on_mobile": false,
+        "mobile_content_alignment": "center",
         "show_text_below": false
       }
     },
     "featured_collection": {
       "type": "featured-collection",
+      "disabled": true,
       "settings": {
+        "collection": "all",
+        "products_to_show": 8,
         "title": "Featured products",
         "heading_size": "h2",
         "description": "",
         "show_description": false,
         "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
         "columns_desktop": 4,
-        "color_scheme": "scheme-1",
+        "enable_desktop_slider": false,
         "full_width": false,
         "show_view_all": true,
         "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
+        "color_scheme": "scheme-1",
         "image_ratio": "adapt",
         "image_shape": "default",
         "show_secondary_image": true,
@@ -63,13 +73,596 @@
         "show_rating": false,
         "quick_add": "none",
         "columns_mobile": "2",
+        "swipe_on_mobile": false,
         "padding_top": 44,
         "padding_bottom": 36
+      }
+    },
+    "exp_hero_deaCqR": {
+      "type": "exp-hero",
+      "name": "EXP Campaign Hero",
+      "settings": {
+        "eyebrow_text": "SPESIAL GAJIAN & HARBOLNAS • 25 NOV – 12 DES",
+        "heading": "Glowing Maksimal Pas Gajian, <em>Diskon s/d 70%</em> + Ekstra Voucher!",
+        "heading_tag": "h1",
+        "description": "Borong skincare BPOM & Halal favoritmu mulai <strong>Rp39.000</strong>. Bebas Ongkir se-Indonesia, bisa <strong>COD</strong> & bayar instan pakai <strong>QRIS</strong>.",
+        "show_countdown": true,
+        "preview_state": "auto",
+        "end_datetime": "2026-12-12 23:59",
+        "timezone_offset": "+07:00",
+        "expired_behavior": "show_ended_notice",
+        "countdown_label": "🔥 HARGA SPESIAL BERAKHIR DALAM:",
+        "countdown_units": "HARI,JAM,MENIT,DETIK",
+        "expired_badge_text": "PROMO BERAKHIR",
+        "expired_message": "Periode harga spesial telah selesai. Cek promo aktif & koleksi terbaru kami!",
+        "cta_label": "⚡ Belanja Sekarang",
+        "cta_sublabel": "Langsung ke Flash Sale",
+        "expired_cta_label": "Lihat Koleksi Terbaru",
+        "cta_link": "",
+        "social_proof_text": "🔥 <strong>3.420+ paket</strong> terjual hari ini di seluruh Indonesia",
+        "mobile_image_first": true,
+        "top_badge_label": "DISKON S/D",
+        "top_badge_value": "70%",
+        "bottom_badge_title": "✓ BISA COD",
+        "bottom_badge_sub": "Gratis Ongkir Rp0",
+        "section_bg": "",
+        "accent_color": "#e11d48",
+        "heading_color": "#18181b",
+        "text_color": "#52525b",
+        "eyebrow_bg_color": "#ffe4e6",
+        "timer_box_bg": "#18181b",
+        "timer_box_text": "#ffffff",
+        "cta_text_color": "#ffffff",
+        "heading_size_desktop": 44,
+        "heading_size_mobile": 28,
+        "padding_top_desktop": 48,
+        "padding_bottom_desktop": 48,
+        "padding_top_mobile": 20,
+        "padding_bottom_mobile": 28
+      }
+    },
+    "exp_voucher_HqXWUb": {
+      "type": "exp-voucher",
+      "blocks": {
+        "voucher_kwnLCc": {
+          "type": "voucher",
+          "settings": {
+            "category_label": "DISKON GAJIAN",
+            "discount_value": "Rp50rb",
+            "quota_text": "Sisa 18%",
+            "min_spend_text": "Min. belanja Rp200.000",
+            "voucher_code": "GAJIAN50",
+            "validity_text": "Berlaku s/d 12 Des 2026",
+            "terms_content": "<p>• Berlaku untuk semua produk kategori Skincare & Makeup.</p><p>• Tidak dapat digabung dengan voucher diskon lainnya.</p><p>• Maksimal 1x pemakaian per akun selama periode promo.</p>",
+            "is_expired": false,
+            "expiry_datetime": "",
+            "stub_bg_start": "#e11d48",
+            "stub_bg_end": "#be123c",
+            "stub_text_color": "#ffffff"
+          }
+        },
+        "voucher_3RbJ9d": {
+          "type": "voucher",
+          "settings": {
+            "category_label": "ONGKIR XTRA",
+            "discount_value": "GRATIS",
+            "quota_text": "Pot. s/d 30rb",
+            "min_spend_text": "Tanpa minimum belanja",
+            "voucher_code": "BEBASONGKIR",
+            "validity_text": "Berlaku s/d 12 Des 2026",
+            "terms_content": "<p>• Berlaku untuk semua produk kategori Skincare & Makeup.</p><p>• Tidak dapat digabung dengan voucher diskon lainnya.</p><p>• Maksimal 1x pemakaian per akun selama periode promo.</p>",
+            "is_expired": false,
+            "expiry_datetime": "",
+            "stub_bg_start": "#059669",
+            "stub_bg_end": "#047857",
+            "stub_text_color": "#ffffff"
+          }
+        },
+        "voucher_YTtie6": {
+          "type": "voucher",
+          "settings": {
+            "category_label": "CASHBACK QRIS",
+            "discount_value": "25%",
+            "quota_text": "Sisa 9 kuota!",
+            "min_spend_text": "Min. belanja Rp120.000",
+            "voucher_code": "PAYDAY25",
+            "validity_text": "Berlaku s/d 12 Des 2026",
+            "terms_content": "<p>• Berlaku untuk semua produk kategori Skincare & Makeup.</p><p>• Tidak dapat digabung dengan voucher diskon lainnya.</p><p>• Maksimal 1x pemakaian per akun selama periode promo.</p>",
+            "is_expired": false,
+            "expiry_datetime": "",
+            "stub_bg_start": "#f59e0b",
+            "stub_bg_end": "#d97706",
+            "stub_text_color": "#ffffff"
+          }
+        },
+        "voucher_YgyRyD": {
+          "type": "voucher",
+          "settings": {
+            "category_label": "EARLY BIRD",
+            "discount_value": "Rp100rb",
+            "quota_text": "Kuota Habis",
+            "min_spend_text": "Min. belanja Rp300.000",
+            "voucher_code": "WAR100K",
+            "validity_text": "Habis diklaim pk 10:04 WIB",
+            "terms_content": "<p>• Berlaku untuk semua produk kategori Skincare & Makeup.</p><p>• Tidak dapat digabung dengan voucher diskon lainnya.</p><p>• Maksimal 1x pemakaian per akun selama periode promo.</p>",
+            "is_expired": true,
+            "expiry_datetime": "",
+            "stub_bg_start": "#71717a",
+            "stub_bg_end": "#52525b",
+            "stub_text_color": "#ffffff"
+          }
+        }
+      },
+      "block_order": [
+        "voucher_kwnLCc",
+        "voucher_3RbJ9d",
+        "voucher_YTtie6",
+        "voucher_YgyRyD"
+      ],
+      "name": "EXP Voucher Claim",
+      "settings": {
+        "eyebrow_text": "🎟️ KLAIM SEBELUM HABIS",
+        "heading": "Voucher Ekstra Gajian & Ongkir",
+        "helper_text": "Geser & klik Salin, lalu tempel saat checkout",
+        "copy_button_label": "Salin",
+        "copied_button_label": "Copied ✓",
+        "expired_button_label": "Habis",
+        "code_prefix_label": "Kode:",
+        "terms_toggle_label": "Lihat S&K",
+        "timezone_offset": "+07:00",
+        "columns_desktop": 4,
+        "section_bg_color": "#FFFAF8",
+        "card_bg_color": "#ffffff",
+        "heading_color": "#18181b",
+        "subtext_color": "#71717a",
+        "accent_color": "#e11d48",
+        "accent_soft_color": "#fff1f2",
+        "copied_color": "#059669",
+        "padding_top_desktop": 40,
+        "padding_bottom_desktop": 20,
+        "padding_top_mobile": 28,
+        "padding_bottom_mobile": 12
+      }
+    },
+    "exp_categories_gMbKCa": {
+      "type": "exp-categories",
+      "blocks": {
+        "category_item_fXgabx": {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "💸",
+            "icon_bg_color": "#ffe4e6",
+            "title": "Di Bawah 100rb",
+            "badge_text": "Mulai 39rb",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "category_item_J9cYgR": {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "🏆",
+            "icon_bg_color": "#fef3c7",
+            "title": "Best Seller",
+            "badge_text": "Top 10 Viral",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "category_item_E8yxia": {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "🎁",
+            "icon_bg_color": "#fce7f3",
+            "title": "Hampers",
+            "badge_text": "Hemat 15%",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "category_item_EApYYM": {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "🔥",
+            "icon_bg_color": "#ffedd5",
+            "title": "Diskon 50%+",
+            "badge_text": "Cuci Gudang",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "category_item_bREbAr": {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "✨",
+            "icon_bg_color": "#ccfbf1",
+            "title": "Paket Glowing",
+            "badge_text": "4-in-1 Set",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        },
+        "category_item_LwGxgW": {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "💄",
+            "icon_bg_color": "#f3e8ff",
+            "title": "Lip & Cushion",
+            "badge_text": "Beli 1+1",
+            "link": "",
+            "open_in_new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "category_item_fXgabx",
+        "category_item_J9cYgR",
+        "category_item_E8yxia",
+        "category_item_EApYYM",
+        "category_item_bREbAr",
+        "category_item_LwGxgW"
+      ],
+      "name": "EXP Quick Categories",
+      "settings": {
+        "anchor_id": "quick-categories",
+        "heading": "",
+        "columns_desktop": 6,
+        "columns_mobile": "3",
+        "section_bg_color": "#FFFAF8",
+        "card_bg_color": "#FFFFFF",
+        "title_color": "#18181B",
+        "pill_bg_color": "#FFF1F2",
+        "pill_text_color": "#D41442",
+        "padding_top_desktop": 24,
+        "padding_bottom_desktop": 40,
+        "padding_top_mobile": 12,
+        "padding_bottom_mobile": 20
+      }
+    },
+    "exp_flash_sale_N8hLpV": {
+      "type": "exp-flash-sale",
+      "blocks": {
+        "flash_product_izELMp": {
+          "type": "flash_product",
+          "settings": {
+            "product": "atlas-waffle-hoodie",
+            "image_bg_color": "#ffe4e6",
+            "title_override": "Brightening 10% Niacinamide + Peach Serum 30ml",
+            "demo_promo_price": "Rp49.000",
+            "demo_compare_price": "Rp119.000",
+            "discount_badge_override": "-59%",
+            "feature_tag": "BPOM",
+            "use_shopify_inventory": true,
+            "total_stock": 50,
+            "remaining_stock": 5,
+            "stock_text_template": "🔥 Segera Habis! Tersisa [remaining]",
+            "force_sold_out": false,
+            "sold_out_stock_text": "Stok Sesi Ini Habis (0 tersisa)",
+            "sold_out_subtext": "100 pcs ludes dlm 4 mnt",
+            "placeholder_label": "NIACINAMIDE",
+            "placeholder_sub": "10% Bright"
+          }
+        },
+        "flash_product_iDajTT": {
+          "type": "flash_product",
+          "settings": {
+            "product": "atlas-waffle-hoodie-1",
+            "image_bg_color": "#ccfbf1",
+            "title_override": "5X Ceramide Skin Barrier Moisture Gel 50g",
+            "demo_promo_price": "Rp59.000",
+            "demo_compare_price": "Rp129.000",
+            "discount_badge_override": "-54%",
+            "feature_tag": "HALAL",
+            "use_shopify_inventory": false,
+            "total_stock": 40,
+            "remaining_stock": 3,
+            "stock_text_template": "⚡ Rebutan! Tersisa [remaining]",
+            "force_sold_out": false,
+            "sold_out_stock_text": "Stok Sesi Ini Habis (0 tersisa)",
+            "sold_out_subtext": "100 pcs ludes dlm 4 mnt",
+            "placeholder_label": "5X CERAMIDE",
+            "placeholder_sub": "Barrier Gel"
+          }
+        },
+        "flash_product_wJHEhg": {
+          "type": "flash_product",
+          "settings": {
+            "product": "mens-tefnut-beach-pant",
+            "image_bg_color": "#fef3c7",
+            "title_override": "Invisible Airy Sunscreen SPF 50+ PA++++ 40ml",
+            "demo_promo_price": "Rp39.000",
+            "demo_compare_price": "Rp98.000",
+            "discount_badge_override": "-60%",
+            "feature_tag": "SPF 50+",
+            "use_shopify_inventory": true,
+            "total_stock": 160,
+            "remaining_stock": 12,
+            "stock_text_template": "Terjual [sold] • Tersisa [remaining]",
+            "force_sold_out": false,
+            "sold_out_stock_text": "Stok Sesi Ini Habis (0 tersisa)",
+            "sold_out_subtext": "100 pcs ludes dlm 4 mnt",
+            "placeholder_label": "UV SHIELD",
+            "placeholder_sub": "SPF 50+ PA++++"
+          }
+        },
+        "flash_product_diPTMw": {
+          "type": "flash_product",
+          "settings": {
+            "product": "tefnut-beach-jacket",
+            "image_bg_color": "#f3e8ff",
+            "title_override": "Velvet Dewy Cushion SPF 35 — Natural Ivory",
+            "demo_promo_price": "Rp47.700",
+            "demo_compare_price": "Rp159.000",
+            "discount_badge_override": "-70%",
+            "feature_tag": "",
+            "use_shopify_inventory": true,
+            "total_stock": 100,
+            "remaining_stock": 0,
+            "stock_text_template": "🔥 Segera Habis! Tersisa [remaining]",
+            "force_sold_out": false,
+            "sold_out_stock_text": "Stok Sesi Ini Habis (0 tersisa)",
+            "sold_out_subtext": "100 pcs ludes dlm 4 mnt",
+            "placeholder_label": "CUSHION",
+            "placeholder_sub": "Flawless"
+          }
+        }
+      },
+      "block_order": [
+        "flash_product_izELMp",
+        "flash_product_iDajTT",
+        "flash_product_wJHEhg",
+        "flash_product_diPTMw"
+      ],
+      "name": "EXP Flash Sale",
+      "settings": {
+        "anchor_id": "flash-sale",
+        "badge_text": "⚡ FLASH SALE",
+        "heading": "Rebutan Harga Miring Gajian!",
+        "subtitle": "Stok terbatas tiap sesi — harga kembali normal saat waktu habis",
+        "session_state": "auto",
+        "session_end_datetime": "2026-12-12 23:59",
+        "timezone_offset": "+07:00",
+        "countdown_prefix": "Sesi 12:00 berakhir dalam",
+        "show_session_tabs": true,
+        "active_session_name": "Sesi 12:00",
+        "active_session_status": "Sedang Berjalan",
+        "ended_session_name": "Sesi 09:00",
+        "ended_session_status": "Sesi Berakhir",
+        "session_ended_message": "⏰ Sesi Flash Sale ini telah berakhir. Harga kembali normal — nantikan sesi berikutnya!",
+        "atc_label": "+ Keranjang",
+        "adding_label": "Menambahkan...",
+        "added_label": "✓ Ditambahkan",
+        "sold_out_label": "Habis Terjual",
+        "sold_out_overlay_label": "HABIS TERJUAL",
+        "session_ended_btn_label": "Sesi Berakhir",
+        "full_width": true,
+        "outer_bg_color": "#ffffff",
+        "panel_bg_start": "#aa133b",
+        "panel_bg_end": "#880d2e",
+        "flash_badge_bg": "#fde047",
+        "flash_badge_text": "#aa133b",
+        "accent_color": "#e11d48",
+        "accent_hover_color": "#be123c",
+        "padding_top_desktop": 28,
+        "padding_bottom_desktop": 28,
+        "padding_top_mobile": 12,
+        "padding_bottom_mobile": 12
+      }
+    },
+    "exp_bundle_BecLMr": {
+      "type": "exp-bundle",
+      "blocks": {
+        "bundle_item_nxRLjb": {
+          "type": "bundle_item",
+          "settings": {
+            "product": "womens-mariam-tank",
+            "category_label": "FACIAL WASH",
+            "title_override": "Low pH Gentle Amino Cleanser 100ml",
+            "short_name": "Cleanser",
+            "demo_price_amount": 75000,
+            "demo_price_display": "Rp75.000",
+            "fallback_emoji": "🧴",
+            "thumb_bg_color": "#ffe4e6",
+            "preselected": false
+          }
+        },
+        "bundle_item_MBzmAt": {
+          "type": "bundle_item",
+          "settings": {
+            "product": "womens-mariam-tank-1",
+            "category_label": "TONER ESSENCE",
+            "title_override": "PHA + Rose Hydrating Glow Toner 120ml",
+            "short_name": "Toner",
+            "demo_price_amount": 85000,
+            "demo_price_display": "Rp85.000",
+            "fallback_emoji": "💧",
+            "thumb_bg_color": "#e0f2fe",
+            "preselected": false
+          }
+        },
+        "bundle_item_BDTgwQ": {
+          "type": "bundle_item",
+          "settings": {
+            "product": "womens-mariam-tank-3",
+            "category_label": "SERUM FAVORIT",
+            "title_override": "2% Salicylic + Centella Acne Serum 30ml",
+            "short_name": "Serum",
+            "demo_price_amount": 90000,
+            "demo_price_display": "Rp90.000",
+            "fallback_emoji": "🧪",
+            "thumb_bg_color": "#ecfdf5",
+            "preselected": false
+          }
+        },
+        "bundle_item_HwRfPc": {
+          "type": "bundle_item",
+          "settings": {
+            "product": "womens-tefnut-cargo-pants",
+            "category_label": "LIP CARE",
+            "title_override": "Peptide Juicy Lip Tint — Shade Guava",
+            "short_name": "Lip Tint",
+            "demo_price_amount": 79000,
+            "demo_price_display": "Rp79.000",
+            "fallback_emoji": "💄",
+            "thumb_bg_color": "#fce7f3",
+            "preselected": false
+          }
+        },
+        "bundle_item_fpgebT": {
+          "type": "bundle_item",
+          "settings": {
+            "product": "tefnut-beach-short-copy",
+            "category_label": "MASKER WAJAH",
+            "title_override": "Mugwort Pore Clarifying Clay Stick 40g",
+            "short_name": "Clay Stick",
+            "demo_price_amount": 89000,
+            "demo_price_display": "Rp89.000",
+            "fallback_emoji": "🌿",
+            "thumb_bg_color": "#dcfce7",
+            "preselected": false
+          }
+        }
+      },
+      "block_order": [
+        "bundle_item_nxRLjb",
+        "bundle_item_MBzmAt",
+        "bundle_item_BDTgwQ",
+        "bundle_item_HwRfPc",
+        "bundle_item_fpgebT"
+      ],
+      "name": "EXP Bundle Builder",
+      "settings": {
+        "anchor_id": "bundle-builder",
+        "eyebrow_text": "🎁 BUNDLE BUILDER SPESIAL PAYDAY",
+        "heading": "Pilih 3 Produk, Hemat 15% + Gratis Box Hampers!",
+        "description": "Bebas racik skincare rutin atau kado sahabat. Pilih tepat <strong>3 produk</strong> di bawah untuk membuka harga spesial bundle.",
+        "required_count": 3,
+        "discount_percent": 15,
+        "summary_title": "📦 Kotak Hampers Kamu",
+        "choice_counter_prefix": "Your choice",
+        "slot_placeholder_prefix": "Produk",
+        "bonus_label": "Bonus Kemasan",
+        "bonus_value": "Hardbox + Kartu Ucapan (Gratis)",
+        "normal_price_label": "Estimasi Harga Normal",
+        "bundle_price_label": "Harga Bundle",
+        "savings_prefix": "Hemat",
+        "select_btn_label": "+ Pilih",
+        "selected_btn_label": "Terpilih ✓",
+        "unavailable_label": "Habis",
+        "cta_empty_label": "Pilih 3 Produk Dulu untuk Checkout",
+        "cta_partial_label": "Pilih [remaining] Produk Lagi untuk Checkout",
+        "cta_complete_label": "Add All to Cart",
+        "cta_loading_label": "Menambahkan Bundle...",
+        "success_title": "Bundle Berhasil Ditambahkan!",
+        "success_description": "Semua produk pilihanmu sudah masuk ke keranjang belanja.",
+        "view_cart_label": "Lihat Keranjang →",
+        "reset_builder_label": "Buat Bundle Lagi",
+        "section_bg_color": "#fff9fa",
+        "card_bg_color": "#ffffff",
+        "accent_color": "#e11d48",
+        "accent_dark_color": "#be123c",
+        "accent_soft_color": "#fff1f2",
+        "success_color": "#059669",
+        "heading_color": "#18181b",
+        "text_color": "#52525b",
+        "padding_top_desktop": 44,
+        "padding_bottom_desktop": 44,
+        "padding_top_mobile": 28,
+        "padding_bottom_mobile": 28
+      }
+    },
+    "exp_promo_tabs_a7AH4d": {
+      "type": "exp-promo-tabs",
+      "blocks": {
+        "category_tab_UYqD9x": {
+          "type": "category_tab",
+          "settings": {
+            "tab_label": "Bedding",
+            "collection": "bedding",
+            "promo_badge_text": "",
+            "view_all_label": "",
+            "view_all_url": "",
+            "sample_category": "all"
+          }
+        },
+        "category_tab_QeURmg": {
+          "type": "category_tab",
+          "settings": {
+            "tab_label": "Skincare",
+            "collection": "menswear",
+            "promo_badge_text": "",
+            "view_all_label": "Lihat semua produk Skincare →",
+            "view_all_url": "",
+            "sample_category": "skincare"
+          }
+        },
+        "category_tab_JLK3tn": {
+          "type": "category_tab",
+          "settings": {
+            "tab_label": "Makeup",
+            "collection": "womenswear",
+            "promo_badge_text": "",
+            "view_all_label": "Lihat semua produk Makeup →",
+            "view_all_url": "",
+            "sample_category": "makeup"
+          }
+        },
+        "category_tab_KRxr6M": {
+          "type": "category_tab",
+          "settings": {
+            "tab_label": "Hampers",
+            "collection": "sale",
+            "promo_badge_text": "",
+            "view_all_label": "Lihat semua produk Hampers →",
+            "view_all_url": "",
+            "sample_category": "hampers"
+          }
+        }
+      },
+      "block_order": [
+        "category_tab_UYqD9x",
+        "category_tab_QeURmg",
+        "category_tab_JLK3tn",
+        "category_tab_KRxr6M"
+      ],
+      "name": "EXP Promo Tabs",
+      "settings": {
+        "anchor_id": "promo-tabs",
+        "eyebrow_text": "🛍️ KOLEKSI SPESIAL GAJIAN",
+        "heading": "Belanja Sesuai Kebutuhanmu",
+        "layout_mode": "grid",
+        "columns_desktop": 3,
+        "products_per_tab": 6,
+        "show_rating": true,
+        "atc_label": "+ Keranjang",
+        "adding_label": "Menambahkan...",
+        "added_label": "✓ Ditambahkan",
+        "sold_out_label": "Habis Terjual",
+        "show_view_all": true,
+        "default_view_all_label": "Lihat semua 48+ produk promo →",
+        "default_view_all_url": "",
+        "section_bg_color": "#fffaf8",
+        "card_bg_color": "#ffffff",
+        "accent_color": "#e11d48",
+        "accent_hover_color": "#be123c",
+        "accent_soft_color": "#fff1f2",
+        "heading_color": "#18181b",
+        "text_color": "#71717a",
+        "padding_top_desktop": 44,
+        "padding_bottom_desktop": 44,
+        "padding_top_mobile": 28,
+        "padding_bottom_mobile": 28
       }
     }
   },
   "order": [
     "image_banner",
-    "featured_collection"
+    "featured_collection",
+    "exp_hero_deaCqR",
+    "exp_voucher_HqXWUb",
+    "exp_categories_gMbKCa",
+    "exp_flash_sale_N8hLpV",
+    "exp_bundle_BecLMr",
+    "exp_promo_tabs_a7AH4d"
   ]
 }
