@@ -1,0 +1,668 @@
+{{ 'exp.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'exp-bundle.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign section_id = section.id
+  assign required_count = section.settings.required_count | default: 3 | at_least: 2 | at_most: 5
+  assign discount_percent = section.settings.discount_percent | default: 15 | at_least: 0 | at_most: 90
+  assign default_money_format = shop.money_format | default: 'Rp{{amount_no_decimals_with_comma_separator}}'
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section_id }} {
+    --cbb-bg: {{ section.settings.section_bg_color }};
+    --cbb-card-bg: {{ section.settings.card_bg_color }};
+    --cbb-accent: {{ section.settings.accent_color }};
+    --cbb-accent-dark: {{ section.settings.accent_dark_color }};
+    --cbb-accent-soft: {{ section.settings.accent_soft_color }};
+    --cbb-success: {{ section.settings.success_color }};
+    --cbb-heading-color: {{ section.settings.heading_color }};
+    --cbb-text-color: {{ section.settings.text_color }};
+    --cbb-slot-cols: {{ required_count }};
+    --cbb-pad-top-desktop: {{ section.settings.padding_top_desktop }}px;
+    --cbb-pad-bottom-desktop: {{ section.settings.padding_bottom_desktop }}px;
+    --cbb-pad-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --cbb-pad-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  }
+{%- endstyle -%}
+
+<exp-bundle
+  class="cbb-root"
+  id="{{ section.settings.anchor_id | default: 'bundle-builder' | escape }}"
+  data-section-id="{{ section_id }}"
+  data-required-count="{{ required_count }}"
+  data-discount-percent="{{ discount_percent }}"
+  data-money-format="{{ default_money_format | escape }}"
+  data-currency-code="{{ cart.currency.iso_code | default: shop.currency | escape }}"
+  data-bundle-title="{{ section.settings.summary_title | default: 'Custom Hampers Bundle' | escape }}"
+  data-select-label="{{ section.settings.select_btn_label | escape }}"
+  data-selected-label="{{ section.settings.selected_btn_label | escape }}"
+  data-choice-prefix="{{ section.settings.choice_counter_prefix | escape }}"
+  data-slot-placeholder="{{ section.settings.slot_placeholder_prefix | escape }}"
+  data-cta-empty="{{ section.settings.cta_empty_label | escape }}"
+  data-cta-partial="{{ section.settings.cta_partial_label | escape }}"
+  data-cta-complete="{{ section.settings.cta_complete_label | escape }}"
+  data-cta-loading="{{ section.settings.cta_loading_label | escape }}"
+  data-savings-prefix="{{ section.settings.savings_prefix | escape }}"
+  data-cart-url="{{ routes.cart_url }}"
+  data-builder-state="empty"
+>
+  <div class="cbb-wrapper">
+    <div class="cbb-container">
+      {%- comment -%} HEADER {%- endcomment -%}
+      <div class="cbb-header">
+        {%- if section.settings.eyebrow_text != blank -%}
+          <span class="cbb-eyebrow">{{ section.settings.eyebrow_text | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="cbb-heading">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.description != blank -%}
+          <p class="cbb-description">{{ section.settings.description }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="cbb-live-region visually-hidden" aria-live="polite" data-cbb-live></div>
+
+      <div class="cbb-layout">
+        {%- comment -%} LEFT: SELECTABLE PRODUCT LIST {%- endcomment -%}
+        <div class="cbb-list" role="group" aria-label="{{ section.settings.heading | escape }}">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign product = block.settings.product
+              assign variant = product.selected_or_first_available_variant
+              assign item_img = block.settings.custom_image | default: product.featured_image
+              assign item_img_url = ''
+              if item_img != blank
+                assign item_img_url = item_img | image_url: width: 200
+              endif
+
+              assign item_title = block.settings.title_override | default: 'Produk Pilihan'
+              assign item_short = block.settings.short_name | default: item_title | truncate: 18, ''
+              assign item_category = block.settings.category_label
+              assign item_price_cents = block.settings.demo_price_amount | default: 75000 | times: 100
+              assign item_price_display = block.settings.demo_price_display
+
+              if product != blank
+                assign item_title = product.title
+                assign item_short = product.title | truncate: 18, ''
+                assign item_category = product.type | default: product.vendor
+                assign item_price_cents = product.price
+                assign item_price_display = product.price | money
+              endif
+
+              assign is_unavailable = false
+              if product != blank and product.available == false
+                assign is_unavailable = true
+              endif
+            -%}
+
+            <div
+              class="cbb-item{% if is_unavailable %} cbb-item--unavailable{% endif %}"
+              data-cbb-item
+              data-item-id="{{ block.id }}"
+              data-variant-id="{{ variant.id }}"
+              data-title="{{ item_title | escape }}"
+              data-short-name="{{ item_short | escape }}"
+              data-price-cents="{{ item_price_cents }}"
+              data-image-url="{{ item_img_url | escape }}"
+              data-icon-emoji="{{ block.settings.fallback_emoji | escape }}"
+              data-preselected="{{ block.settings.preselected }}"
+              data-unavailable="{{ is_unavailable }}"
+              {{ block.shopify_attributes }}
+            >
+              <button
+                type="button"
+                class="cbb-item-trigger"
+                data-cbb-toggle
+                aria-pressed="false"
+                {% if is_unavailable %}disabled aria-disabled="true"{% endif %}
+              >
+                <span class="cbb-checkbox" aria-hidden="true">
+                  <svg class="cbb-check-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M2.25 6.25L4.75 8.75L9.75 3.25" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+
+                <span
+                  class="cbb-thumb"
+                  style="background-color: {{ block.settings.thumb_bg_color }};"
+                >
+                  {%- if item_img != blank -%}
+                    {%- assign item_img_alt = item_img.alt | default: item_title -%}
+                    {{
+                      item_img
+                      | image_url: width: 160
+                      | image_tag:
+                        loading: 'lazy',
+                        widths: '80, 120, 160',
+                        sizes: '56px',
+                        class: 'cbb-thumb-img',
+                        alt: item_img_alt
+                    }}
+                  {%- else -%}
+                    <span class="cbb-thumb-emoji" aria-hidden="true">{{ block.settings.fallback_emoji | default: '🧴' }}</span>
+                  {%- endif -%}
+                </span>
+
+                <span class="cbb-item-info">
+                  {%- if item_category != blank -%}
+                    <span class="cbb-item-cat">{{ item_category | escape }}</span>
+                  {%- endif -%}
+                  <span class="cbb-item-title">{{ item_title | escape }}</span>
+                  <span class="cbb-item-price">{{ item_price_display | escape }}</span>
+                </span>
+
+                <span class="cbb-select-pill" data-cbb-pill>
+                  {%- if is_unavailable -%}
+                    {{ section.settings.unavailable_label | escape }}
+                  {%- else -%}
+                    {{ section.settings.select_btn_label | escape }}
+                  {%- endif -%}
+                </span>
+              </button>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- comment -%} RIGHT: SUMMARY PANEL ("Kotak Hampers Kamu") {%- endcomment -%}
+        <aside class="cbb-summary" aria-label="{{ section.settings.summary_title | escape }}">
+          <div class="cbb-summary-card">
+            <div class="cbb-summary-header">
+              <h3 class="cbb-summary-title">{{ section.settings.summary_title | escape }}</h3>
+              <span class="cbb-choice-badge" data-cbb-counter>
+                {{ section.settings.choice_counter_prefix | escape }} 0/{{ required_count }}
+              </span>
+            </div>
+
+            <div class="cbb-progress-track" aria-hidden="true">
+              <span class="cbb-progress-fill" data-cbb-progress style="width: 0%;">&nbsp;</span>
+            </div>
+
+            {%- comment -%} VISUAL SLOTS WITH SMALL THUMBNAILS {%- endcomment -%}
+            <div class="cbb-slots" data-cbb-slots>
+              {%- for i in (1..required_count) -%}
+                <div class="cbb-slot cbb-slot--empty" data-cbb-slot-index="{{ forloop.index0 }}">
+                  <span class="cbb-slot-plus" aria-hidden="true">+</span>
+                  <span class="cbb-slot-label">{{ section.settings.slot_placeholder_prefix | escape }} {{ i }}</span>
+                </div>
+              {%- endfor -%}
+            </div>
+
+            <div class="cbb-feedback" data-cbb-feedback hidden role="status"></div>
+
+            {%- comment -%} PRICING BREAKDOWN {%- endcomment -%}
+            <div class="cbb-pricing">
+              {%- if section.settings.bonus_label != blank and section.settings.bonus_value != blank -%}
+                <div class="cbb-price-row cbb-price-row--bonus">
+                  <span class="cbb-price-key">{{ section.settings.bonus_label | escape }}</span>
+                  <span class="cbb-price-val cbb-price-val--bonus">{{ section.settings.bonus_value | escape }}</span>
+                </div>
+              {%- endif -%}
+
+              <div class="cbb-price-row">
+                <span class="cbb-price-key">{{ section.settings.normal_price_label | escape }}</span>
+                <span class="cbb-price-val cbb-price-val--normal" data-cbb-normal-total>Rp0</span>
+              </div>
+
+              <div class="cbb-price-row cbb-price-row--bundle">
+                <span class="cbb-price-key">
+                  {{ section.settings.bundle_price_label | escape }}
+                  <span class="cbb-discount-tag">(-{{ discount_percent }}%)</span>
+                </span>
+                <span class="cbb-bundle-total-group">
+                  <span class="cbb-price-val cbb-price-val--bundle" data-cbb-bundle-total>Rp0</span>
+                  <span class="cbb-savings-pill" data-cbb-savings hidden></span>
+                </span>
+              </div>
+            </div>
+
+            {%- comment -%} SUBMIT ACTION {%- endcomment -%}
+            <button
+              type="button"
+              class="cbb-submit-btn"
+              data-cbb-submit
+              disabled
+              aria-disabled="true"
+            >
+              {{ section.settings.cta_empty_label | escape }}
+            </button>
+
+            {%- comment -%} STATE 4: SUCCESS PANEL {%- endcomment -%}
+            <div class="cbb-success-panel" data-cbb-success hidden role="status">
+              <div class="cbb-success-head">
+                <span class="cbb-success-icon" aria-hidden="true">✓</span>
+                <div>
+                  <div class="cbb-success-title">{{ section.settings.success_title | escape }}</div>
+                  <div class="cbb-success-desc" data-cbb-success-desc>{{ section.settings.success_description | escape }}</div>
+                </div>
+              </div>
+              <div class="cbb-success-actions">
+                <a href="{{ routes.cart_url }}" class="cbb-success-cart-link">
+                  {{ section.settings.view_cart_label | escape }}
+                </a>
+                <button type="button" class="cbb-success-reset-btn" data-cbb-reset>
+                  {{ section.settings.reset_builder_label | escape }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</exp-bundle>
+
+{% schema %}
+{
+  "name": "EXP Bundle Builder",
+  "tag": "section",
+  "class": "exp-bundle-section",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header Section"
+    },
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Anchor ID Section",
+      "default": "bundle-builder"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_text",
+      "label": "Teks Badge Atas",
+      "default": "🎁 BUNDLE BUILDER SPESIAL PAYDAY"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Judul Section",
+      "default": "Pilih 3 Produk, Hemat 15% + Gratis Box Hampers!"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Penjelasan Bundle",
+      "default": "Bebas racik skincare rutin atau kado sahabat. Pilih tepat <strong>3 produk</strong> di bawah untuk membuka harga spesial bundle."
+    },
+    {
+      "type": "header",
+      "content": "Aturan Bundle & Harga"
+    },
+    {
+      "type": "range",
+      "id": "required_count",
+      "label": "Jumlah Produk Wajib Dipilih",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "discount_percent",
+      "label": "Persentase Diskon Bundle",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "%",
+      "default": 15,
+      "info": "Pastikan diskon otomatis Shopify (Automatic Discount / Bundle) juga dikonfigurasi di Shopify Admin agar potongan aktif di checkout."
+    },
+    {
+      "type": "header",
+      "content": "Teks Panel Kotak Hampers & State"
+    },
+    {
+      "type": "text",
+      "id": "summary_title",
+      "label": "Judul Panel Ringkasan",
+      "default": "📦 Kotak Hampers Kamu"
+    },
+    {
+      "type": "text",
+      "id": "choice_counter_prefix",
+      "label": "Label Counter Pilihan",
+      "default": "Your choice"
+    },
+    {
+      "type": "text",
+      "id": "slot_placeholder_prefix",
+      "label": "Label Slot Kosong",
+      "default": "Produk"
+    },
+    {
+      "type": "text",
+      "id": "bonus_label",
+      "label": "Label Baris Bonus (Opsional)",
+      "default": "Bonus Kemasan"
+    },
+    {
+      "type": "text",
+      "id": "bonus_value",
+      "label": "Nilai Baris Bonus",
+      "default": "Hardbox + Kartu Ucapan (Gratis)"
+    },
+    {
+      "type": "text",
+      "id": "normal_price_label",
+      "label": "Label Harga Normal",
+      "default": "Estimasi Harga Normal"
+    },
+    {
+      "type": "text",
+      "id": "bundle_price_label",
+      "label": "Label Harga Bundle",
+      "default": "Harga Bundle"
+    },
+    {
+      "type": "text",
+      "id": "savings_prefix",
+      "label": "Label Hemat",
+      "default": "Hemat"
+    },
+    {
+      "type": "text",
+      "id": "select_btn_label",
+      "label": "Label Tombol Pilih (Default)",
+      "default": "+ Pilih"
+    },
+    {
+      "type": "text",
+      "id": "selected_btn_label",
+      "label": "Label Tombol Terpilih",
+      "default": "Terpilih ✓"
+    },
+    {
+      "type": "text",
+      "id": "unavailable_label",
+      "label": "Label Produk Tidak Tersedia",
+      "default": "Habis"
+    },
+    {
+      "type": "text",
+      "id": "cta_empty_label",
+      "label": "Label CTA State 0 Dipilih",
+      "default": "Pilih 3 Produk Dulu untuk Checkout"
+    },
+    {
+      "type": "text",
+      "id": "cta_partial_label",
+      "label": "Label CTA State Sebagian",
+      "default": "Pilih [remaining] Produk Lagi untuk Checkout",
+      "info": "Gunakan [remaining] untuk jumlah produk yang masih kurang."
+    },
+    {
+      "type": "text",
+      "id": "cta_complete_label",
+      "label": "Label CTA State Lengkap",
+      "default": "Add All to Cart"
+    },
+    {
+      "type": "text",
+      "id": "cta_loading_label",
+      "label": "Label CTA Saat Loading",
+      "default": "Menambahkan Bundle..."
+    },
+    {
+      "type": "text",
+      "id": "success_title",
+      "label": "Judul State Sukses Ditambahkan",
+      "default": "Bundle Berhasil Ditambahkan!"
+    },
+    {
+      "type": "text",
+      "id": "success_description",
+      "label": "Deskripsi State Sukses",
+      "default": "Semua produk pilihanmu sudah masuk ke keranjang belanja."
+    },
+    {
+      "type": "text",
+      "id": "view_cart_label",
+      "label": "Label Link Lihat Keranjang",
+      "default": "Lihat Keranjang →"
+    },
+    {
+      "type": "text",
+      "id": "reset_builder_label",
+      "label": "Label Tombol Buat Bundle Lagi",
+      "default": "Buat Bundle Lagi"
+    },
+    {
+      "type": "header",
+      "content": "Warna & Spacing"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Background Section",
+      "default": "#FFF9FA"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Background Kartu",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Warna Aksen Utama",
+      "default": "#E11D48"
+    },
+    {
+      "type": "color",
+      "id": "accent_dark_color",
+      "label": "Warna Aksen Gelap",
+      "default": "#BE123C"
+    },
+    {
+      "type": "color",
+      "id": "accent_soft_color",
+      "label": "Warna Aksen Lembut",
+      "default": "#FFF1F2"
+    },
+    {
+      "type": "color",
+      "id": "success_color",
+      "label": "Warna Status Sukses / Bonus",
+      "default": "#059669"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Warna Judul",
+      "default": "#18181B"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Warna Teks Deskripsi",
+      "default": "#52525B"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Padding Atas Desktop",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Padding Bawah Desktop",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding Atas Mobile",
+      "min": 12,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding Bawah Mobile",
+      "min": 12,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    }
+  ],
+  "blocks": [
+    {
+      "type": "bundle_item",
+      "name": "Produk Pilihan Bundle",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Pilih Produk Shopify",
+          "info": "Jika diisi, foto, harga, dan variant ID otomatis terhubung untuk Add All to Cart."
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Foto Kustom (Opsional)"
+        },
+        {
+          "type": "text",
+          "id": "category_label",
+          "label": "Kategori Singkat",
+          "default": "FACIAL WASH"
+        },
+        {
+          "type": "text",
+          "id": "title_override",
+          "label": "Nama Produk (Override / Fallback)",
+          "default": "Low pH Gentle Amino Cleanser 100ml"
+        },
+        {
+          "type": "text",
+          "id": "short_name",
+          "label": "Nama Singkat di Slot Kotak",
+          "default": "Cleanser"
+        },
+        {
+          "type": "number",
+          "id": "demo_price_amount",
+          "label": "Harga Angka Demo",
+          "info": "Dipakai untuk kalkulasi bundle jika produk Shopify belum dipilih.",
+          "default": 75000
+        },
+        {
+          "type": "text",
+          "id": "demo_price_display",
+          "label": "Teks Harga Demo",
+          "default": "Rp75.000"
+        },
+        {
+          "type": "text",
+          "id": "fallback_emoji",
+          "label": "Ikon Fallback (Jika tanpa foto)",
+          "default": "🧴"
+        },
+        {
+          "type": "color",
+          "id": "thumb_bg_color",
+          "label": "Warna Background Thumbnail",
+          "default": "#FFF1F2"
+        },
+        {
+          "type": "checkbox",
+          "id": "preselected",
+          "label": "Pilih otomatis saat awal (Opsional)",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "EXP Bundle Builder",
+      "blocks": [
+        {
+          "type": "bundle_item",
+          "settings": {
+            "category_label": "FACIAL WASH",
+            "title_override": "Low pH Gentle Amino Cleanser 100ml",
+            "short_name": "Cleanser",
+            "demo_price_amount": 75000,
+            "demo_price_display": "Rp75.000",
+            "fallback_emoji": "🧴",
+            "thumb_bg_color": "#FFE4E6",
+            "preselected": false
+          }
+        },
+        {
+          "type": "bundle_item",
+          "settings": {
+            "category_label": "TONER ESSENCE",
+            "title_override": "PHA + Rose Hydrating Glow Toner 120ml",
+            "short_name": "Toner",
+            "demo_price_amount": 85000,
+            "demo_price_display": "Rp85.000",
+            "fallback_emoji": "💧",
+            "thumb_bg_color": "#E0F2FE",
+            "preselected": false
+          }
+        },
+        {
+          "type": "bundle_item",
+          "settings": {
+            "category_label": "SERUM FAVORIT",
+            "title_override": "2% Salicylic + Centella Acne Serum 30ml",
+            "short_name": "Serum",
+            "demo_price_amount": 90000,
+            "demo_price_display": "Rp90.000",
+            "fallback_emoji": "🧪",
+            "thumb_bg_color": "#ECFDF5",
+            "preselected": false
+          }
+        },
+        {
+          "type": "bundle_item",
+          "settings": {
+            "category_label": "LIP CARE",
+            "title_override": "Peptide Juicy Lip Tint — Shade Guava",
+            "short_name": "Lip Tint",
+            "demo_price_amount": 79000,
+            "demo_price_display": "Rp79.000",
+            "fallback_emoji": "💄",
+            "thumb_bg_color": "#FCE7F3",
+            "preselected": false
+          }
+        },
+        {
+          "type": "bundle_item",
+          "settings": {
+            "category_label": "MASKER WAJAH",
+            "title_override": "Mugwort Pore Clarifying Clay Stick 40g",
+            "short_name": "Clay Stick",
+            "demo_price_amount": 89000,
+            "demo_price_display": "Rp89.000",
+            "fallback_emoji": "🌿",
+            "thumb_bg_color": "#DCFCE7",
+            "preselected": false
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
