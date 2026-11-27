@@ -1,0 +1,322 @@
+{{ 'exp.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign section_id = section.id
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section_id }} {
+    --cqc-bg: {{ section.settings.section_bg_color }};
+    --cqc-card-bg: {{ section.settings.card_bg_color }};
+    --cqc-title-color: {{ section.settings.title_color }};
+    --cqc-pill-bg: {{ section.settings.pill_bg_color }};
+    --cqc-pill-text: {{ section.settings.pill_text_color }};
+    --cqc-cols-desktop: {{ section.settings.columns_desktop }};
+    --cqc-cols-mobile: {{ section.settings.columns_mobile }};
+    --cqc-pad-top-desktop: {{ section.settings.padding_top_desktop }}px;
+    --cqc-pad-bottom-desktop: {{ section.settings.padding_bottom_desktop }}px;
+    --cqc-pad-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --cqc-pad-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  }
+{%- endstyle -%}
+
+<div class="cqc-root" id="{{ section.settings.anchor_id | default: 'quick-categories' | escape }}">
+  <div class="cqc-wrapper">
+    <div class="cqc-container">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="cqc-heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+
+      <div class="cqc-grid" role="list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign item_link = block.settings.link
+            assign item_title = block.settings.title | default: 'Kategori'
+            assign item_img = block.settings.icon_image
+          -%}
+
+          <div class="cqc-grid-item" role="listitem" {{ block.shopify_attributes }}>
+            {%- if item_link != blank -%}
+              <a
+                href="{{ item_link }}"
+                class="cqc-card cqc-card--link"
+                {% if block.settings.open_in_new_tab %}
+                  target="_blank" rel="noopener noreferrer"
+                {% endif %}
+              >
+            {%- else -%}
+              <div class="cqc-card">
+            {%- endif -%}
+
+              <span
+                class="cqc-icon-box"
+                style="background-color: {{ block.settings.icon_bg_color }};"
+              >
+                {%- if item_img != blank -%}
+                  {%- assign icon_alt = item_img.alt | default: item_title -%}
+                  {{
+                    item_img
+                    | image_url: width: 120
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '64, 96, 120',
+                      sizes: '48px',
+                      class: 'cqc-icon-img',
+                      alt: icon_alt
+                  }}
+                {%- else -%}
+                  <span class="cqc-icon-emoji" aria-hidden="true">{{ block.settings.icon_emoji | default: '✨' }}</span>
+                {%- endif -%}
+              </span>
+
+              <span class="cqc-title">{{ item_title | escape }}</span>
+
+              {%- if block.settings.badge_text != blank -%}
+                <span class="cqc-pill">{{ block.settings.badge_text | escape }}</span>
+              {%- endif -%}
+
+            {%- if item_link != blank -%}
+              </a>
+            {%- else -%}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "EXP Quick Categories",
+  "tag": "section",
+  "class": "exp-categories-section",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Umum & Layout"
+    },
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Anchor ID Section",
+      "default": "quick-categories"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Judul Section (Opsional)",
+      "info": "Kosongkan agar tampil persis seperti mockup tanpa judul."
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Jumlah Kolom Desktop",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Jumlah Kolom Mobile",
+      "default": "3",
+      "options": [
+        { "value": "2", "label": "2 Kolom" },
+        { "value": "3", "label": "3 Kolom (Sesuai Mockup)" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Warna"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Background Section",
+      "default": "#FFFAF8"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Background Kartu",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Warna Judul Kategori",
+      "default": "#18181B"
+    },
+    {
+      "type": "color",
+      "id": "pill_bg_color",
+      "label": "Background Pill Label",
+      "default": "#FFF1F2"
+    },
+    {
+      "type": "color",
+      "id": "pill_text_color",
+      "label": "Warna Teks Pill Label",
+      "default": "#D41442"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Padding Atas Desktop",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Padding Bawah Desktop",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding Atas Mobile",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding Bawah Mobile",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category_item",
+      "name": "Kartu Kategori",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Gambar Ikon (Opsional)",
+          "info": "Jika kosong, akan menampilkan Ikon Emoji di bawah."
+        },
+        {
+          "type": "text",
+          "id": "icon_emoji",
+          "label": "Ikon Emoji",
+          "default": "💸"
+        },
+        {
+          "type": "color",
+          "id": "icon_bg_color",
+          "label": "Warna Kotak Ikon",
+          "default": "#FFE4E6"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Nama Kategori",
+          "default": "Di Bawah 100rb"
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Label Pill Bawah",
+          "default": "Mulai 39rb"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link Tujuan"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_in_new_tab",
+          "label": "Buka link di tab baru",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "EXP Quick Categories",
+      "blocks": [
+        {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "💸",
+            "icon_bg_color": "#FFE4E6",
+            "title": "Di Bawah 100rb",
+            "badge_text": "Mulai 39rb"
+          }
+        },
+        {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "🏆",
+            "icon_bg_color": "#FEF3C7",
+            "title": "Best Seller",
+            "badge_text": "Top 10 Viral"
+          }
+        },
+        {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "🎁",
+            "icon_bg_color": "#FCE7F3",
+            "title": "Hampers",
+            "badge_text": "Hemat 15%"
+          }
+        },
+        {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "🔥",
+            "icon_bg_color": "#FFEDD5",
+            "title": "Diskon 50%+",
+            "badge_text": "Cuci Gudang"
+          }
+        },
+        {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "✨",
+            "icon_bg_color": "#CCFBF1",
+            "title": "Paket Glowing",
+            "badge_text": "4-in-1 Set"
+          }
+        },
+        {
+          "type": "category_item",
+          "settings": {
+            "icon_emoji": "💄",
+            "icon_bg_color": "#F3E8FF",
+            "title": "Lip & Cushion",
+            "badge_text": "Beli 1+1"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
