@@ -1,0 +1,540 @@
+{{ 'exp.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'exp-hero.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign section_id = section.id
+  assign heading_tag = section.settings.heading_tag | default: 'h1'
+  assign desktop_img = section.settings.desktop_image
+  assign mobile_img = section.settings.mobile_image | default: desktop_img
+  assign units_raw = section.settings.countdown_units | default: 'HARI,JAM,MENIT,DETIK' | split: ','
+  assign unit_days = units_raw[0] | default: 'HARI' | strip
+  assign unit_hours = units_raw[1] | default: 'JAM' | strip
+  assign unit_minutes = units_raw[2] | default: 'MENIT' | strip
+  assign unit_seconds = units_raw[3] | default: 'DETIK' | strip
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section_id }} {
+    --cch-bg: {{ section.settings.section_bg | default: 'linear-gradient(120deg, #FFF8F6 0%, #FFF1F4 55%, #FFE2EA 100%)' }};
+    --cch-accent: {{ section.settings.accent_color }};
+    --cch-accent-dark: {{ section.settings.accent_color | color_darken: 10 }};
+    --cch-heading-color: {{ section.settings.heading_color }};
+    --cch-text-color: {{ section.settings.text_color }};
+    --cch-badge-bg: {{ section.settings.eyebrow_bg_color }};
+    --cch-badge-border: #F3E2E7;
+    --cch-timer-bg: {{ section.settings.timer_box_bg }};
+    --cch-timer-text: {{ section.settings.timer_box_text }};
+    --cch-cta-text: {{ section.settings.cta_text_color }};
+    --cch-pad-top-desktop: {{ section.settings.padding_top_desktop }}px;
+    --cch-pad-bottom-desktop: {{ section.settings.padding_bottom_desktop }}px;
+    --cch-pad-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --cch-pad-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+    --cch-heading-desktop: {{ section.settings.heading_size_desktop }}px;
+    --cch-heading-mobile: {{ section.settings.heading_size_mobile }}px;
+  }
+{%- endstyle -%}
+
+<exp-hero
+  class="cch-root{% if section.settings.mobile_image_first %} cch-root--mobile-img-first{% endif %}"
+  data-section-id="{{ section_id }}"
+  data-preview-state="{{ section.settings.preview_state }}"
+  data-end-time="{{ section.settings.end_datetime | escape }}"
+  data-timezone="{{ section.settings.timezone_offset | escape }}"
+  data-expired-behavior="{{ section.settings.expired_behavior }}"
+  data-cta-active-label="{{ section.settings.cta_label | escape }}"
+  data-cta-expired-label="{{ section.settings.expired_cta_label | escape }}"
+  data-design-mode="{{ request.design_mode }}"
+>
+  <div class="cch-wrapper" data-cch-wrapper>
+    <div class="cch-container">
+      <div class="cch-grid">
+        {%- comment -%} TEXT & COUNTDOWN COLUMN {%- endcomment -%}
+        <div class="cch-content">
+          {%- if section.settings.eyebrow_text != blank -%}
+            <div class="cch-eyebrow">
+              <span class="cch-eyebrow-dot" aria-hidden="true"></span>
+              <span>{{ section.settings.eyebrow_text | escape }}</span>
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.heading != blank -%}
+            <{{ heading_tag }} class="cch-heading">
+              {{ section.settings.heading }}
+            </{{ heading_tag }}>
+          {%- endif -%}
+
+          {%- if section.settings.description != blank -%}
+            <p class="cch-description">{{ section.settings.description }}</p>
+          {%- endif -%}
+
+          {%- if section.settings.show_countdown -%}
+            <div class="cch-countdown-wrap" data-cch-countdown-wrap>
+              {%- if section.settings.countdown_label != blank -%}
+                <div class="cch-countdown-label">{{ section.settings.countdown_label | escape }}</div>
+              {%- endif -%}
+
+              <div class="cch-countdown-grid" role="timer" aria-live="off">
+                <div class="cch-time-box">
+                  <span class="cch-time-value" data-cch-days>01</span>
+                  <span class="cch-time-unit">{{ unit_days | escape }}</span>
+                </div>
+                <span class="cch-time-sep" aria-hidden="true">:</span>
+                <div class="cch-time-box">
+                  <span class="cch-time-value" data-cch-hours>04</span>
+                  <span class="cch-time-unit">{{ unit_hours | escape }}</span>
+                </div>
+                <span class="cch-time-sep" aria-hidden="true">:</span>
+                <div class="cch-time-box">
+                  <span class="cch-time-value" data-cch-minutes>23</span>
+                  <span class="cch-time-unit">{{ unit_minutes | escape }}</span>
+                </div>
+                <span class="cch-time-sep" aria-hidden="true">:</span>
+                <div class="cch-time-box cch-time-box--accent">
+                  <span class="cch-time-value" data-cch-seconds>45</span>
+                  <span class="cch-time-unit">{{ unit_seconds | escape }}</span>
+                </div>
+              </div>
+            </div>
+
+            {%- comment -%} ENDED BANNER FALLBACK (shown when expired_behavior == 'show_ended_notice') {%- endcomment -%}
+            <div class="cch-ended-notice" data-cch-ended-notice hidden>
+              <span class="cch-ended-badge">{{ section.settings.expired_badge_text | escape }}</span>
+              <span class="cch-ended-text">{{ section.settings.expired_message | escape }}</span>
+            </div>
+          {%- endif -%}
+
+          <div class="cch-actions">
+            {%- if section.settings.cta_label != blank -%}
+              <a
+                href="{{ section.settings.cta_link | default: '#' }}"
+                class="cch-cta-btn"
+                data-cch-cta
+              >
+                <span class="cch-cta-main" data-cch-cta-label>{{ section.settings.cta_label | escape }}</span>
+                {%- if section.settings.cta_sublabel != blank -%}
+                  <span class="cch-cta-sub" data-cch-cta-sub>{{ section.settings.cta_sublabel | escape }}</span>
+                {%- endif -%}
+              </a>
+            {%- endif -%}
+
+            {%- if section.settings.social_proof_text != blank -%}
+              <div class="cch-social-proof">
+                {{ section.settings.social_proof_text }}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- comment -%} VISUAL / MEDIA COLUMN {%- endcomment -%}
+        <div class="cch-media">
+          <div class="cch-media-card">
+            {%- if desktop_img != blank -%}
+              {%- assign desktop_img_alt = desktop_img.alt | default: section.settings.eyebrow_text -%}
+              {%- assign mobile_img_alt = mobile_img.alt | default: section.settings.eyebrow_text -%}
+              <div class="cch-media-img cch-media-img--desktop">
+                {{
+                  desktop_img
+                  | image_url: width: 1200
+                  | image_tag:
+                    loading: 'eager',
+                    fetchpriority: 'high',
+                    widths: '400, 600, 800, 1000, 1200',
+                    sizes: '(min-width: 990px) 46vw, 100vw',
+                    alt: desktop_img_alt
+                }}
+              </div>
+              <div class="cch-media-img cch-media-img--mobile">
+                {{
+                  mobile_img
+                  | image_url: width: 900
+                  | image_tag:
+                    loading: 'eager',
+                    fetchpriority: 'high',
+                    widths: '360, 540, 720, 900',
+                    sizes: '100vw',
+                    alt: mobile_img_alt
+                }}
+              </div>
+            {%- else -%}
+              {%- assign brand_short = shop.name | split: '-' | first | split: ' ' | first | default: 'GLOW' -%}
+              <div class="cch-placeholder" aria-hidden="true">
+                <div class="cch-ph-item">
+                  <span class="cch-ph-cap cch-ph-cap--white">&nbsp;</span>
+                  <div class="cch-placeholder-bottle cch-placeholder-bottle--left">
+                    <span class="cch-ph-brand">{{ brand_short | escape }}</span>
+                    <span class="cch-ph-name">PHA Glow<br>Toner</span>
+                    <span class="cch-ph-size">120 ml</span>
+                  </div>
+                </div>
+                <div class="cch-ph-item">
+                  <span class="cch-ph-dropper">&nbsp;</span>
+                  <span class="cch-ph-collar">&nbsp;</span>
+                  <div class="cch-placeholder-bottle cch-placeholder-bottle--center">
+                    <span class="cch-ph-pill">BEST SELLER</span>
+                    <span class="cch-ph-brand">{{ brand_short | escape }}</span>
+                    <span class="cch-ph-title">10%<br>Niacinamide +<br>Peach Serum</span>
+                    <span class="cch-ph-price"><span class="cch-ph-price-now">Rp49rb</span> <del>Rp119rb</del></span>
+                  </div>
+                </div>
+                <div class="cch-ph-item">
+                  <span class="cch-ph-cap cch-ph-cap--gold">&nbsp;</span>
+                  <div class="cch-placeholder-bottle cch-placeholder-bottle--right">
+                    <span class="cch-ph-brand">{{ brand_short | escape }}</span>
+                    <span class="cch-ph-name">Ceramide<br>Barrier Gel</span>
+                  </div>
+                </div>
+              </div>
+            {%- endif -%}
+
+            {%- if section.settings.top_badge_value != blank -%}
+              <div class="cch-float-badge cch-float-badge--top">
+                {%- if section.settings.top_badge_label != blank -%}
+                  <span class="cch-float-top-label">{{ section.settings.top_badge_label | escape }}</span>
+                {%- endif -%}
+                <span class="cch-float-top-value">{{ section.settings.top_badge_value | escape }}</span>
+              </div>
+            {%- endif -%}
+
+            {%- if section.settings.bottom_badge_title != blank -%}
+              <div class="cch-float-badge cch-float-badge--bottom">
+                <span class="cch-float-bottom-title">{{ section.settings.bottom_badge_title | escape }}</span>
+                {%- if section.settings.bottom_badge_sub != blank -%}
+                  <span class="cch-float-bottom-sub">{{ section.settings.bottom_badge_sub | escape }}</span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- if request.design_mode -%}
+    <div class="cch-editor-notice" data-cch-editor-notice hidden>
+      <span>Hero Kampanye disembunyikan di storefront karena countdown berakhir (Mode: Sembunyikan seluruh section). Ubah pengaturan di panel kanan untuk mengedit.</span>
+    </div>
+  {%- endif -%}
+</exp-hero>
+
+{% schema %}
+{
+  "name": "EXP Campaign Hero",
+  "tag": "section",
+  "class": "exp-hero-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Konten Utama"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_text",
+      "label": "Teks Badge Atas",
+      "default": "SPESIAL GAJIAN & HARBOLNAS • 25 NOV – 12 DES"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Judul Utama",
+      "default": "Glowing Maksimal Pas Gajian, <em>Diskon s/d 70%</em> + Ekstra Voucher!",
+      "info": "Gunakan format italic (*teks*) untuk memberi warna aksen sorotan pada kata tertentu."
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Tag HTML Judul",
+      "default": "h1",
+      "options": [
+        { "value": "h1", "label": "H1 (Disarankan untuk Hero utama)" },
+        { "value": "h2", "label": "H2" }
+      ]
+    },
+    {
+      "type": "inline_richtext",
+      "id": "description",
+      "label": "Deskripsi",
+      "default": "Borong skincare BPOM & Halal favoritmu mulai <strong>Rp39.000</strong>. Bebas Ongkir se-Indonesia, bisa <strong>COD</strong> & bayar instan pakai <strong>QRIS</strong>."
+    },
+    {
+      "type": "header",
+      "content": "Countdown & Status Berakhir"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_countdown",
+      "label": "Tampilkan countdown",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "preview_state",
+      "label": "Mode Pratinjau State",
+      "default": "auto",
+      "options": [
+        { "value": "auto", "label": "Otomatis (Sesuai Waktu Berakhir)" },
+        { "value": "active", "label": "Paksa Aktif (Countdown Berjalan)" },
+        { "value": "expired", "label": "Paksa Berakhir (Cek Tampilan Habis)" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "end_datetime",
+      "label": "Waktu Berakhir Promo",
+      "default": "2026-12-12 23:59",
+      "info": "Format: YYYY-MM-DD HH:MM (contoh: 2026-12-12 23:59)."
+    },
+    {
+      "type": "select",
+      "id": "timezone_offset",
+      "label": "Zona Waktu",
+      "default": "+07:00",
+      "options": [
+        { "value": "+07:00", "label": "WIB (UTC+7)" },
+        { "value": "+08:00", "label": "WITA (UTC+8)" },
+        { "value": "+09:00", "label": "WIT (UTC+9)" },
+        { "value": "+00:00", "label": "UTC (UTC+0)" },
+        { "value": "local", "label": "Waktu Lokal Pengunjung" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "expired_behavior",
+      "label": "Perilaku Saat Countdown Berakhir",
+      "default": "show_ended_notice",
+      "info": "Disarankan tetap mempertahankan Hero agar halaman tidak kosong di atas lipatan (above-the-fold).",
+      "options": [
+        { "value": "show_ended_notice", "label": "Ganti countdown dengan info Promo Berakhir" },
+        { "value": "hide_countdown_only", "label": "Sembunyikan blok countdown saja" },
+        { "value": "hide_section", "label": "Sembunyikan seluruh section Hero" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "countdown_label",
+      "label": "Label di Atas Countdown",
+      "default": "🔥 HARGA SPESIAL BERAKHIR DALAM:"
+    },
+    {
+      "type": "text",
+      "id": "countdown_units",
+      "label": "Label Satuan Waktu (dipisah koma)",
+      "default": "HARI,JAM,MENIT,DETIK",
+      "info": "Urutan: Hari,Jam,Menit,Detik."
+    },
+    {
+      "type": "text",
+      "id": "expired_badge_text",
+      "label": "Badge Status Berakhir",
+      "default": "PROMO BERAKHIR"
+    },
+    {
+      "type": "text",
+      "id": "expired_message",
+      "label": "Pesan Pengganti Saat Countdown Berakhir",
+      "default": "Periode harga spesial telah selesai. Cek promo aktif & koleksi terbaru kami!"
+    },
+    {
+      "type": "header",
+      "content": "Tombol CTA & Social Proof"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Teks Utama Tombol CTA",
+      "default": "⚡ Belanja Sekarang"
+    },
+    {
+      "type": "text",
+      "id": "cta_sublabel",
+      "label": "Sub-teks Tombol CTA",
+      "default": "Langsung ke Flash Sale"
+    },
+    {
+      "type": "text",
+      "id": "expired_cta_label",
+      "label": "Teks Tombol CTA Saat Berakhir (Opsional)",
+      "default": "Lihat Koleksi Terbaru"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Link Tombol CTA"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "social_proof_text",
+      "label": "Teks Social Proof",
+      "default": "🔥 <strong>3.420+ paket</strong> terjual hari ini di seluruh Indonesia"
+    },
+    {
+      "type": "header",
+      "content": "Gambar & Floating Badges"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Gambar Hero Desktop",
+      "info": "Disarankan rasio 4:3 atau 1:1 (minimal 1000px). Jika kosong, tampil placeholder visual produk."
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Gambar Hero Mobile (Opsional)",
+      "info": "Jika kosong, otomatis menggunakan Gambar Hero Desktop."
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_image_first",
+      "label": "Tampilkan gambar di atas teks pada Mobile",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "top_badge_label",
+      "label": "Label Badge Kiri Atas",
+      "default": "DISKON S/D"
+    },
+    {
+      "type": "text",
+      "id": "top_badge_value",
+      "label": "Nilai Badge Kiri Atas",
+      "info": "Kosongkan untuk menyembunyikan badge ini.",
+      "default": "70%"
+    },
+    {
+      "type": "text",
+      "id": "bottom_badge_title",
+      "label": "Judul Badge Kanan Bawah",
+      "info": "Kosongkan untuk menyembunyikan badge ini.",
+      "default": "✓ BISA COD"
+    },
+    {
+      "type": "text",
+      "id": "bottom_badge_sub",
+      "label": "Sub-teks Badge Kanan Bawah",
+      "default": "Gratis Ongkir Rp0"
+    },
+    {
+      "type": "header",
+      "content": "Warna"
+    },
+    {
+      "type": "color_background",
+      "id": "section_bg",
+      "label": "Background Section (Warna / Gradien)",
+      "info": "Kosongkan untuk menggunakan gradien pink lembut bawaan (#FFF1F2 ke #FFFAF8)."
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Warna Aksen Utama",
+      "default": "#E11D48"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Warna Judul",
+      "default": "#18181B"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Warna Teks Deskripsi",
+      "default": "#52525B"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_bg_color",
+      "label": "Background Badge Atas",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "timer_box_bg",
+      "label": "Background Kotak Countdown",
+      "default": "#18181B"
+    },
+    {
+      "type": "color",
+      "id": "timer_box_text",
+      "label": "Warna Angka Countdown",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "Warna Teks Tombol CTA",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Tipografi & Spacing"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Ukuran Judul Desktop",
+      "min": 28,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Ukuran Judul Mobile",
+      "min": 22,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Padding Atas Desktop",
+      "min": 16,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Padding Bawah Desktop",
+      "min": 16,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding Atas Mobile",
+      "min": 12,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding Bawah Mobile",
+      "min": 12,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    }
+  ],
+  "presets": [
+    {
+      "name": "EXP Campaign Hero"
+    }
+  ]
+}
+{% endschema %}
