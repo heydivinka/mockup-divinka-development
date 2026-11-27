@@ -1,0 +1,474 @@
+{{ 'exp.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'exp-announcement.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign section_id = section.id
+  assign state_mode = section.settings.display_state
+  assign hide_when_ended = section.settings.hide_when_ended
+  assign bar_link = section.settings.bar_link
+  assign has_link = false
+  if bar_link != blank
+    assign has_link = true
+  endif
+
+  if section.settings.use_gradient_bg
+    assign active_bar_bg = 'linear-gradient(90deg, ' | append: section.settings.active_bg_color | append: ' 0%, ' | append: section.settings.active_bg_mid | append: ' 52%, ' | append: section.settings.active_bg_end | append: ' 100%)'
+  else
+    assign active_bar_bg = section.settings.active_bg_color
+  endif
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section_id }} {
+    --cac-bg-active: {{ active_bar_bg }};
+    --cac-bg-upcoming: {{ section.settings.upcoming_bg_color }};
+    --cac-bg-ended: {{ section.settings.ended_bg_color }};
+    --cac-text-color: {{ section.settings.text_color }};
+    --cac-badge-active-bg: {{ section.settings.active_badge_bg }};
+    --cac-badge-active-text: {{ section.settings.active_badge_text_color }};
+    --cac-badge-upcoming-bg: {{ section.settings.upcoming_badge_bg }};
+    --cac-badge-ended-bg: {{ section.settings.ended_badge_bg }};
+    --cac-badge-text: {{ section.settings.badge_text_color }};
+    --cac-timer-pill-active-bg: {{ section.settings.active_timer_bg }};
+    --cac-timer-pill-upcoming-bg: {{ section.settings.upcoming_timer_bg }};
+    --cac-timer-pill-text: {{ section.settings.timer_label_color }};
+    --cac-timer-box-bg: {{ section.settings.timer_box_bg }};
+    --cac-timer-box-text: {{ section.settings.timer_box_text }};
+    --cac-font-size-desktop: {{ section.settings.font_size_desktop }}px;
+    --cac-font-size-mobile: {{ section.settings.font_size_mobile }}px;
+    --cac-padding-y-desktop: {{ section.settings.padding_y_desktop }}px;
+    --cac-padding-y-mobile: {{ section.settings.padding_y_mobile }}px;
+  }
+{%- endstyle -%}
+
+<exp-announcement
+  class="cac-root cac-state--{{ state_mode }}"
+  data-section-id="{{ section_id }}"
+  data-state-mode="{{ state_mode }}"
+  data-start-time="{{ section.settings.start_datetime | escape }}"
+  data-end-time="{{ section.settings.end_datetime | escape }}"
+  data-timezone="{{ section.settings.timezone_offset | escape }}"
+  data-hide-when-ended="{{ hide_when_ended }}"
+  data-show-days="{{ section.settings.show_days }}"
+  data-design-mode="{{ request.design_mode }}"
+  role="region"
+  aria-label="{{ section.settings.aria_label | default: 'Announcement countdown bar' | escape }}"
+>
+  <div class="cac-bar" data-cac-bar>
+    {%- if has_link -%}
+      <a
+        href="{{ bar_link }}"
+        class="cac-link"
+        {% if section.settings.open_in_new_tab %}
+          target="_blank" rel="noopener noreferrer"
+        {% endif %}
+      >
+    {%- else -%}
+      <div class="cac-link cac-link--static">
+    {%- endif -%}
+
+      <div class="cac-inner">
+        {%- comment -%} ACTIVE STATE CONTENT {%- endcomment -%}
+        <div class="cac-content" data-cac-panel="active">
+          {%- if section.settings.active_badge_text != blank -%}
+            <span class="cac-badge cac-badge--active">{{ section.settings.active_badge_text | escape }}</span>
+          {%- endif -%}
+          {%- if section.settings.active_message != blank -%}
+            <span class="cac-message">{{ section.settings.active_message }}</span>
+          {%- endif -%}
+          {%- if section.settings.show_countdown -%}
+            <span class="cac-timer-pill cac-timer-pill--active" aria-live="off">
+              {%- if section.settings.active_timer_label != blank -%}
+                <span class="cac-timer-label">{{ section.settings.active_timer_label | escape }}</span>
+              {%- endif -%}
+              <span class="cac-timer-boxes" data-cac-timer="active">
+                <span class="cac-timer-unit" data-cac-unit="days" {% unless section.settings.show_days %}hidden{% endunless %}>
+                  <span class="cac-timer-box" data-cac-days>00</span>
+                  <span class="cac-timer-sep" aria-hidden="true">:</span>
+                </span>
+                <span class="cac-timer-unit">
+                  <span class="cac-timer-box" data-cac-hours>04</span>
+                  <span class="cac-timer-sep" aria-hidden="true">:</span>
+                </span>
+                <span class="cac-timer-unit">
+                  <span class="cac-timer-box" data-cac-minutes>23</span>
+                  <span class="cac-timer-sep" aria-hidden="true">:</span>
+                </span>
+                <span class="cac-timer-unit">
+                  <span class="cac-timer-box" data-cac-seconds>45</span>
+                </span>
+              </span>
+            </span>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} COMING SOON STATE CONTENT {%- endcomment -%}
+        <div class="cac-content" data-cac-panel="coming_soon" hidden>
+          {%- if section.settings.upcoming_badge_text != blank -%}
+            <span class="cac-badge cac-badge--upcoming">{{ section.settings.upcoming_badge_text | escape }}</span>
+          {%- endif -%}
+          {%- if section.settings.upcoming_message != blank -%}
+            <span class="cac-message">{{ section.settings.upcoming_message }}</span>
+          {%- endif -%}
+          {%- if section.settings.show_countdown -%}
+            <span class="cac-timer-pill cac-timer-pill--upcoming" aria-live="off">
+              {%- if section.settings.upcoming_timer_label != blank -%}
+                <span class="cac-timer-label">{{ section.settings.upcoming_timer_label | escape }}</span>
+              {%- endif -%}
+              <span class="cac-timer-boxes" data-cac-timer="coming_soon">
+                <span class="cac-timer-unit" data-cac-unit="days" {% unless section.settings.show_days %}hidden{% endunless %}>
+                  <span class="cac-timer-box" data-cac-days>00</span>
+                  <span class="cac-timer-sep" aria-hidden="true">:</span>
+                </span>
+                <span class="cac-timer-unit">
+                  <span class="cac-timer-box" data-cac-hours>04</span>
+                  <span class="cac-timer-sep" aria-hidden="true">:</span>
+                </span>
+                <span class="cac-timer-unit">
+                  <span class="cac-timer-box" data-cac-minutes>23</span>
+                  <span class="cac-timer-sep" aria-hidden="true">:</span>
+                </span>
+                <span class="cac-timer-unit">
+                  <span class="cac-timer-box" data-cac-seconds>45</span>
+                </span>
+              </span>
+            </span>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} ENDED STATE CONTENT {%- endcomment -%}
+        <div class="cac-content" data-cac-panel="ended" hidden>
+          {%- if section.settings.ended_badge_text != blank -%}
+            <span class="cac-badge cac-badge--ended">{{ section.settings.ended_badge_text | escape }}</span>
+          {%- endif -%}
+          {%- if section.settings.ended_message != blank -%}
+            <span class="cac-message">{{ section.settings.ended_message }}</span>
+          {%- endif -%}
+        </div>
+      </div>
+
+    {%- if has_link -%}
+      </a>
+    {%- else -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- if request.design_mode -%}
+    <div class="cac-editor-notice" data-cac-editor-notice hidden>
+      <span>Announcement Bar tersembunyi di storefront karena jadwal promo telah berakhir. Ubah jadwal atau mode tampilan di panel kanan untuk mengedit.</span>
+    </div>
+  {%- endif -%}
+</exp-announcement>
+
+{% schema %}
+{
+  "name": "EXP Announcement Bar",
+  "tag": "section",
+  "class": "exp-announcement-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Jadwal & State"
+    },
+    {
+      "type": "select",
+      "id": "display_state",
+      "label": "Mode State",
+      "default": "auto",
+      "info": "Pilih 'Otomatis' untuk mengikuti Waktu Mulai & Berakhir, atau paksa state tertentu untuk pratinjau.",
+      "options": [
+        { "value": "auto", "label": "Otomatis (Sesuai Jadwal)" },
+        { "value": "active", "label": "Aktif (Sedang Berlangsung)" },
+        { "value": "coming_soon", "label": "Coming Soon (Akan Datang)" },
+        { "value": "ended", "label": "Berakhir" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "start_datetime",
+      "label": "Waktu Mulai",
+      "default": "2026-11-25 00:00",
+      "info": "Format: YYYY-MM-DD HH:MM (contoh: 2026-11-25 00:00). Sebelum waktu ini bar tampil sebagai Coming Soon."
+    },
+    {
+      "type": "text",
+      "id": "end_datetime",
+      "label": "Waktu Berakhir",
+      "default": "2026-12-12 23:59",
+      "info": "Format: YYYY-MM-DD HH:MM (contoh: 2026-12-12 23:59). Setelah waktu ini promo berakhir."
+    },
+    {
+      "type": "select",
+      "id": "timezone_offset",
+      "label": "Zona Waktu",
+      "default": "+07:00",
+      "options": [
+        { "value": "+07:00", "label": "WIB (UTC+7)" },
+        { "value": "+08:00", "label": "WITA (UTC+8)" },
+        { "value": "+09:00", "label": "WIT (UTC+9)" },
+        { "value": "+00:00", "label": "UTC (UTC+0)" },
+        { "value": "local", "label": "Waktu Lokal Pengunjung" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_when_ended",
+      "label": "Sembunyikan section saat berakhir",
+      "default": true,
+      "info": "Jika aktif, seluruh bar akan otomatis hilang di storefront saat waktu berakhir. Nonaktifkan jika ingin menampilkan bar state 'Berakhir'."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_countdown",
+      "label": "Tampilkan countdown timer",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_days",
+      "label": "Tampilkan kotak Hari (DD)",
+      "default": false,
+      "info": "Aktifkan untuk 4 kotak (Hari, Jam, Menit, Detik). Default 3 kotak (Jam, Menit, Detik)."
+    },
+    {
+      "type": "header",
+      "content": "Tautan (Linkable)"
+    },
+    {
+      "type": "url",
+      "id": "bar_link",
+      "label": "Link tujuan bar",
+      "info": "Seluruh area announcement bar dapat diklik jika link diisi."
+    },
+    {
+      "type": "checkbox",
+      "id": "open_in_new_tab",
+      "label": "Buka link di tab baru",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "Label aksesibilitas (ARIA)",
+      "default": "Pengumuman Promo & Hitung Mundur"
+    },
+    {
+      "type": "header",
+      "content": "Konten State: Aktif"
+    },
+    {
+      "type": "text",
+      "id": "active_badge_text",
+      "label": "Teks Badge Aktif",
+      "default": "PAYDAY 12.12"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "active_message",
+      "label": "Pesan State Aktif",
+      "default": "<strong>Gajian Mega Sale!</strong> Diskon s/d <strong>70%</strong> + Gratis Ongkir Se-Indonesia"
+    },
+    {
+      "type": "text",
+      "id": "active_timer_label",
+      "label": "Label Timer Aktif",
+      "default": "Berakhir dlm"
+    },
+    {
+      "type": "header",
+      "content": "Konten State: Coming Soon"
+    },
+    {
+      "type": "text",
+      "id": "upcoming_badge_text",
+      "label": "Teks Badge Coming Soon",
+      "default": "COMING SOON"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "upcoming_message",
+      "label": "Pesan State Coming Soon",
+      "default": "Siap-siap War! <strong>12.12 Payday Sale Diskon s/d 70%</strong> — Masukkan keranjang dulu!"
+    },
+    {
+      "type": "text",
+      "id": "upcoming_timer_label",
+      "label": "Label Timer Coming Soon",
+      "default": "mulai dalam"
+    },
+    {
+      "type": "header",
+      "content": "Konten State: Berakhir"
+    },
+    {
+      "type": "text",
+      "id": "ended_badge_text",
+      "label": "Teks Badge Berakhir",
+      "default": "BERAKHIR"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "ended_message",
+      "label": "Pesan State Berakhir",
+      "default": "Promo Payday 12.12 telah berakhir. Nantikan Gajian Sale bulan depan!"
+    },
+    {
+      "type": "header",
+      "content": "Warna"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_gradient_bg",
+      "label": "Aktifkan Gradien Background Aktif",
+      "default": true,
+      "info": "Jika nonaktif, hanya memakai warna Background Aktif (Kiri / Solid)."
+    },
+    {
+      "type": "color",
+      "id": "active_bg_color",
+      "label": "Background Aktif (Kiri / Solid)",
+      "default": "#9F1239"
+    },
+    {
+      "type": "color",
+      "id": "active_bg_mid",
+      "label": "Background Aktif (Tengah)",
+      "default": "#E11D48"
+    },
+    {
+      "type": "color",
+      "id": "active_bg_end",
+      "label": "Background Aktif (Kanan)",
+      "default": "#EA580C"
+    },
+    {
+      "type": "color",
+      "id": "upcoming_bg_color",
+      "label": "Background State Coming Soon",
+      "default": "#202020"
+    },
+    {
+      "type": "color",
+      "id": "ended_bg_color",
+      "label": "Background State Berakhir",
+      "default": "#252525"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Warna Teks Utama",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "active_badge_bg",
+      "label": "Background Badge Aktif",
+      "default": "#FDE047"
+    },
+    {
+      "type": "color",
+      "id": "active_badge_text_color",
+      "label": "Warna Teks Badge Aktif",
+      "default": "#881337"
+    },
+    {
+      "type": "color",
+      "id": "upcoming_badge_bg",
+      "label": "Background Badge Coming Soon",
+      "default": "#23366D"
+    },
+    {
+      "type": "color",
+      "id": "ended_badge_bg",
+      "label": "Background Badge Berakhir",
+      "default": "#6C6B6B"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Warna Teks Badge Lainnya",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "active_timer_bg",
+      "label": "Background Kotak Timer Aktif",
+      "default": "#9A1437"
+    },
+    {
+      "type": "color",
+      "id": "upcoming_timer_bg",
+      "label": "Background Kotak Timer Coming Soon",
+      "default": "#E88924"
+    },
+    {
+      "type": "color",
+      "id": "timer_label_color",
+      "label": "Warna Label Timer",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "timer_box_bg",
+      "label": "Background Kotak Angka Timer",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "timer_box_text",
+      "label": "Warna Angka Timer",
+      "default": "#BE123C"
+    },
+    {
+      "type": "header",
+      "content": "Tipografi & Spacing"
+    },
+    {
+      "type": "range",
+      "id": "font_size_desktop",
+      "label": "Ukuran Font Desktop",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "label": "Ukuran Font Mobile",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_y_desktop",
+      "label": "Padding Vertikal Desktop",
+      "min": 4,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_y_mobile",
+      "label": "Padding Vertikal Mobile",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    }
+  ],
+  "presets": [
+    {
+      "name": "EXP Announcement Bar"
+    }
+  ]
+}
+{% endschema %}
