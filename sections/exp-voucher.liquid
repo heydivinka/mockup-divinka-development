@@ -1,0 +1,487 @@
+{{ 'exp.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'exp-voucher.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign section_id = section.id
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section_id }} {
+    --cvc-section-bg: {{ section.settings.section_bg_color }};
+    --cvc-heading-color: {{ section.settings.heading_color }};
+    --cvc-subtext-color: {{ section.settings.subtext_color }};
+    --cvc-accent: {{ section.settings.accent_color }};
+    --cvc-accent-soft: {{ section.settings.accent_soft_color }};
+    --cvc-copied-color: {{ section.settings.copied_color }};
+    --cvc-card-bg: {{ section.settings.card_bg_color }};
+    --cvc-cols-desktop: {{ section.settings.columns_desktop }};
+    --cvc-pad-top-desktop: {{ section.settings.padding_top_desktop }}px;
+    --cvc-pad-bottom-desktop: {{ section.settings.padding_bottom_desktop }}px;
+    --cvc-pad-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --cvc-pad-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  }
+{%- endstyle -%}
+
+<exp-voucher
+  class="cvc-root"
+  data-section-id="{{ section_id }}"
+  data-copy-label="{{ section.settings.copy_button_label | escape }}"
+  data-copied-label="{{ section.settings.copied_button_label | escape }}"
+  data-expired-label="{{ section.settings.expired_button_label | escape }}"
+  data-timezone="{{ section.settings.timezone_offset | escape }}"
+>
+  <div class="cvc-wrapper">
+    <div class="cvc-container">
+      <div class="cvc-header">
+        <div class="cvc-header-left">
+          {%- if section.settings.eyebrow_text != blank -%}
+            <span class="cvc-eyebrow">{{ section.settings.eyebrow_text | escape }}</span>
+          {%- endif -%}
+          {%- if section.settings.heading != blank -%}
+            <h2 class="cvc-heading">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+        </div>
+        {%- if section.settings.helper_text != blank -%}
+          <p class="cvc-helper">{{ section.settings.helper_text | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="cvc-live-region visually-hidden" aria-live="polite" data-cvc-live></div>
+
+      <div class="cvc-track" role="list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign is_expired = block.settings.is_expired
+            assign voucher_code = block.settings.voucher_code | strip
+            assign terms_id = 'cvc-terms-' | append: section_id | append: '-' | append: block.id
+          -%}
+          <article
+            class="cvc-card{% if is_expired %} cvc-card--expired{% endif %}"
+            role="listitem"
+            data-cvc-card
+            data-expired="{{ is_expired }}"
+            data-expiry-datetime="{{ block.settings.expiry_datetime | escape }}"
+            style="--cvc-stub-start: {{ block.settings.stub_bg_start }}; --cvc-stub-end: {{ block.settings.stub_bg_end }}; --cvc-stub-text: {{ block.settings.stub_text_color }};"
+            {{ block.shopify_attributes }}
+          >
+            <div class="cvc-card-main">
+              {%- comment -%} LEFT COLORED TICKET STUB {%- endcomment -%}
+              <div class="cvc-stub">
+                {%- if block.settings.category_label != blank -%}
+                  <span class="cvc-stub-label">{{ block.settings.category_label | escape }}</span>
+                {%- endif -%}
+                {%- if block.settings.discount_value != blank -%}
+                  <span class="cvc-stub-value">{{ block.settings.discount_value | escape }}</span>
+                {%- endif -%}
+                {%- if block.settings.quota_text != blank -%}
+                  <span class="cvc-stub-quota">{{ block.settings.quota_text | escape }}</span>
+                {%- endif -%}
+              </div>
+
+              {%- comment -%} PERFORATED VERTICAL SEAM {%- endcomment -%}
+              <div class="cvc-seam" aria-hidden="true">
+                <span class="cvc-notch-line">&nbsp;</span>
+              </div>
+
+              {%- comment -%} RIGHT VOUCHER BODY {%- endcomment -%}
+              <div class="cvc-body">
+                <div class="cvc-body-top">
+                  <div class="cvc-min-spend">
+                    {{ block.settings.min_spend_text | escape }}
+                  </div>
+
+                  <button
+                    type="button"
+                    class="cvc-copy-btn"
+                    data-cvc-copy-btn
+                    data-code="{{ voucher_code | escape }}"
+                    {% if is_expired %}disabled aria-disabled="true"{% endif %}
+                  >
+                    {%- if is_expired -%}
+                      {{ section.settings.expired_button_label | escape }}
+                    {%- else -%}
+                      {{ section.settings.copy_button_label | escape }}
+                    {%- endif -%}
+                  </button>
+                </div>
+
+                <div class="cvc-code-row">
+                  <span class="cvc-code-prefix">{{ section.settings.code_prefix_label | escape }}</span>
+                  <code class="cvc-code-pill">{{ voucher_code | escape }}</code>
+                </div>
+
+                {%- if block.settings.validity_text != blank -%}
+                  <div class="cvc-validity">{{ block.settings.validity_text | escape }}</div>
+                {%- endif -%}
+
+                {%- if block.settings.terms_content != blank -%}
+                  <div class="cvc-accordion">
+                    <button
+                      type="button"
+                      class="cvc-accordion-trigger"
+                      data-cvc-accordion-btn
+                      aria-expanded="false"
+                      aria-controls="{{ terms_id }}"
+                    >
+                      <span>{{ section.settings.terms_toggle_label | escape }}</span>
+                      <svg
+                        class="cvc-accordion-icon"
+                        width="10"
+                        height="10"
+                        viewBox="0 0 10 10"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path d="M2.2 3.4L5 7.1L7.8 3.4H2.2Z" fill="currentColor"/>
+                      </svg>
+                    </button>
+                    <div
+                      id="{{ terms_id }}"
+                      class="cvc-accordion-panel"
+                      data-cvc-accordion-panel
+                      hidden
+                    >
+                      <div class="cvc-accordion-content">
+                        {{ block.settings.terms_content }}
+                      </div>
+                    </div>
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</exp-voucher>
+
+{% schema %}
+{
+  "name": "EXP Voucher Claim",
+  "tag": "section",
+  "class": "exp-voucher-section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header Section"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_text",
+      "label": "Teks Badge Atas",
+      "default": "🎟️ KLAIM SEBELUM HABIS"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Judul Section",
+      "default": "Voucher Ekstra Gajian & Ongkir"
+    },
+    {
+      "type": "text",
+      "id": "helper_text",
+      "label": "Teks Petunjuk Kanan",
+      "default": "Geser & klik Salin, lalu tempel saat checkout"
+    },
+    {
+      "type": "header",
+      "content": "Label Tombol & Teks State"
+    },
+    {
+      "type": "text",
+      "id": "copy_button_label",
+      "label": "Label Tombol Default (Salin/Copy)",
+      "default": "Salin"
+    },
+    {
+      "type": "text",
+      "id": "copied_button_label",
+      "label": "Label Setelah Disalin",
+      "default": "Copied ✓"
+    },
+    {
+      "type": "text",
+      "id": "expired_button_label",
+      "label": "Label Voucher Habis / Berakhir",
+      "default": "Habis"
+    },
+    {
+      "type": "text",
+      "id": "code_prefix_label",
+      "label": "Label Kode",
+      "default": "Kode:"
+    },
+    {
+      "type": "text",
+      "id": "terms_toggle_label",
+      "label": "Label Accordion S&K",
+      "default": "Lihat S&K"
+    },
+    {
+      "type": "select",
+      "id": "timezone_offset",
+      "label": "Zona Waktu Auto-Expired",
+      "default": "+07:00",
+      "options": [
+        { "value": "+07:00", "label": "WIB (UTC+7)" },
+        { "value": "+08:00", "label": "WITA (UTC+8)" },
+        { "value": "+09:00", "label": "WIT (UTC+9)" },
+        { "value": "+00:00", "label": "UTC (UTC+0)" },
+        { "value": "local", "label": "Waktu Lokal Pengunjung" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Layout & Warna"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Jumlah Kolom Desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Background Section",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Background Kartu Voucher",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Warna Judul",
+      "default": "#18181B"
+    },
+    {
+      "type": "color",
+      "id": "subtext_color",
+      "label": "Warna Teks Sekunder",
+      "default": "#71717A"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Warna Aksen Utama (Tombol & Badge)",
+      "default": "#E11D48"
+    },
+    {
+      "type": "color",
+      "id": "accent_soft_color",
+      "label": "Warna Aksen Lembut",
+      "default": "#FFF1F2"
+    },
+    {
+      "type": "color",
+      "id": "copied_color",
+      "label": "Warna State Copied ✓",
+      "default": "#059669"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Padding Atas Desktop",
+      "min": 12,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Padding Bawah Desktop",
+      "min": 12,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding Atas Mobile",
+      "min": 12,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding Bawah Mobile",
+      "min": 12,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    }
+  ],
+  "blocks": [
+    {
+      "type": "voucher",
+      "name": "Kartu Voucher",
+      "settings": [
+        {
+          "type": "text",
+          "id": "category_label",
+          "label": "Label Kategori Stub",
+          "default": "DISKON GAJIAN"
+        },
+        {
+          "type": "text",
+          "id": "discount_value",
+          "label": "Nilai Diskon",
+          "default": "Rp50rb"
+        },
+        {
+          "type": "text",
+          "id": "quota_text",
+          "label": "Info Kuota / Potongan",
+          "default": "Sisa 18%"
+        },
+        {
+          "type": "text",
+          "id": "min_spend_text",
+          "label": "Minimum Belanja",
+          "default": "Min. belanja Rp200.000"
+        },
+        {
+          "type": "text",
+          "id": "voucher_code",
+          "label": "Kode Voucher",
+          "default": "GAJIAN50"
+        },
+        {
+          "type": "text",
+          "id": "validity_text",
+          "label": "Tanggal Berlaku / Info Status",
+          "default": "Berlaku s/d 12 Des 2026"
+        },
+        {
+          "type": "richtext",
+          "id": "terms_content",
+          "label": "Syarat & Ketentuan (S&K)",
+          "default": "<p>• Berlaku untuk semua produk kategori Skincare & Makeup.</p><p>• Tidak dapat digabung dengan voucher diskon lainnya.</p><p>• Maksimal 1x pemakaian per akun selama periode promo.</p>"
+        },
+        {
+          "type": "header",
+          "content": "Status Voucher"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_expired",
+          "label": "Tandai voucher habis / berakhir (Abu-abu)",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "expiry_datetime",
+          "label": "Tanggal Auto-Expired (Opsional)",
+          "info": "Format: YYYY-MM-DD HH:MM. Jika lewat waktu ini, kartu otomatis menjadi abu-abu/Habis."
+        },
+        {
+          "type": "header",
+          "content": "Warna Stub Voucher"
+        },
+        {
+          "type": "color",
+          "id": "stub_bg_start",
+          "label": "Warna Stub Awal",
+          "default": "#E11D48"
+        },
+        {
+          "type": "color",
+          "id": "stub_bg_end",
+          "label": "Warna Stub Akhir",
+          "default": "#BE123C"
+        },
+        {
+          "type": "color",
+          "id": "stub_text_color",
+          "label": "Warna Teks Stub",
+          "default": "#FFFFFF"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "EXP Voucher Claim",
+      "blocks": [
+        {
+          "type": "voucher",
+          "settings": {
+            "category_label": "DISKON GAJIAN",
+            "discount_value": "Rp50rb",
+            "quota_text": "Sisa 18%",
+            "min_spend_text": "Min. belanja Rp200.000",
+            "voucher_code": "GAJIAN50",
+            "validity_text": "Berlaku s/d 12 Des 2026",
+            "stub_bg_start": "#E11D48",
+            "stub_bg_end": "#BE123C",
+            "is_expired": false
+          }
+        },
+        {
+          "type": "voucher",
+          "settings": {
+            "category_label": "ONGKIR XTRA",
+            "discount_value": "GRATIS",
+            "quota_text": "Pot. s/d 30rb",
+            "min_spend_text": "Tanpa minimum belanja",
+            "voucher_code": "BEBASONGKIR",
+            "validity_text": "Berlaku s/d 12 Des 2026",
+            "stub_bg_start": "#059669",
+            "stub_bg_end": "#047857",
+            "is_expired": false
+          }
+        },
+        {
+          "type": "voucher",
+          "settings": {
+            "category_label": "CASHBACK QRIS",
+            "discount_value": "25%",
+            "quota_text": "Sisa 9 kuota!",
+            "min_spend_text": "Min. belanja Rp120.000",
+            "voucher_code": "PAYDAY25",
+            "validity_text": "Berlaku s/d 12 Des 2026",
+            "stub_bg_start": "#F59E0B",
+            "stub_bg_end": "#D97706",
+            "is_expired": false
+          }
+        },
+        {
+          "type": "voucher",
+          "settings": {
+            "category_label": "EARLY BIRD",
+            "discount_value": "Rp100rb",
+            "quota_text": "Kuota Habis",
+            "min_spend_text": "Min. belanja Rp300.000",
+            "voucher_code": "WAR100K",
+            "validity_text": "Habis diklaim pk 10:04 WIB",
+            "stub_bg_start": "#71717A",
+            "stub_bg_end": "#52525B",
+            "is_expired": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
