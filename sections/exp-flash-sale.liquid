@@ -1,0 +1,715 @@
+{{ 'exp.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'exp-flash-sale.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign section_id = section.id
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section_id }} {
+    --cfs-outer-bg: {{ section.settings.outer_bg_color }};
+    --cfs-panel-start: {{ section.settings.panel_bg_start }};
+    --cfs-panel-end: {{ section.settings.panel_bg_end }};
+    --cfs-badge-bg: {{ section.settings.flash_badge_bg }};
+    --cfs-badge-text: {{ section.settings.flash_badge_text }};
+    --cfs-accent: {{ section.settings.accent_color }};
+    --cfs-accent-hover: {{ section.settings.accent_hover_color }};
+    --cfs-pad-top-desktop: {{ section.settings.padding_top_desktop }}px;
+    --cfs-pad-bottom-desktop: {{ section.settings.padding_bottom_desktop }}px;
+    --cfs-pad-top-mobile: {{ section.settings.padding_top_mobile }}px;
+    --cfs-pad-bottom-mobile: {{ section.settings.padding_bottom_mobile }}px;
+  }
+{%- endstyle -%}
+
+<exp-flash-sale
+  class="cfs-root{% unless section.settings.full_width %} cfs-root--boxed{% endunless %}"
+  id="{{ section.settings.anchor_id | default: 'flash-sale' | escape }}"
+  data-section-id="{{ section_id }}"
+  data-session-state="{{ section.settings.session_state }}"
+  data-end-time="{{ section.settings.session_end_datetime | escape }}"
+  data-timezone="{{ section.settings.timezone_offset | escape }}"
+  data-atc-label="{{ section.settings.atc_label | escape }}"
+  data-adding-label="{{ section.settings.adding_label | escape }}"
+  data-added-label="{{ section.settings.added_label | escape }}"
+  data-soldout-label="{{ section.settings.sold_out_label | escape }}"
+  data-ended-label="{{ section.settings.session_ended_btn_label | escape }}"
+>
+  <div class="cfs-wrapper">
+    <div class="cfs-container">
+      <div class="cfs-panel" data-cfs-panel>
+        {%- comment -%} HEADER: TITLE + SESSION TABS + COUNTDOWN {%- endcomment -%}
+        <div class="cfs-header">
+          <div class="cfs-header-left">
+            {%- if section.settings.badge_text != blank -%}
+              <span class="cfs-flash-badge">{{ section.settings.badge_text | escape }}</span>
+            {%- endif -%}
+            <div class="cfs-heading-stack">
+              {%- if section.settings.heading != blank -%}
+                <h2 class="cfs-heading">{{ section.settings.heading | escape }}</h2>
+              {%- endif -%}
+              {%- if section.settings.subtitle != blank -%}
+                <p class="cfs-subtitle">{{ section.settings.subtitle | escape }}</p>
+              {%- endif -%}
+            </div>
+          </div>
+
+          <div class="cfs-header-right">
+            {%- if section.settings.show_session_tabs -%}
+              <div class="cfs-session-tabs" role="tablist" aria-label="Pilih sesi flash sale">
+                <button
+                  type="button"
+                  role="tab"
+                  class="cfs-session-tab is-active"
+                  aria-selected="true"
+                  data-cfs-tab="active"
+                >
+                  <span class="cfs-tab-name">{{ section.settings.active_session_name | escape }}</span>
+                  <span class="cfs-tab-status" data-cfs-active-status>{{ section.settings.active_session_status | escape }}</span>
+                </button>
+                {%- if section.settings.ended_session_name != blank -%}
+                  <button
+                    type="button"
+                    role="tab"
+                    class="cfs-session-tab"
+                    aria-selected="false"
+                    data-cfs-tab="ended"
+                  >
+                    <span class="cfs-tab-name">{{ section.settings.ended_session_name | escape }}</span>
+                    <span class="cfs-tab-status">{{ section.settings.ended_session_status | escape }}</span>
+                  </button>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+
+            <div class="cfs-countdown-row" data-cfs-countdown-row>
+              <span class="cfs-countdown-prefix" data-cfs-countdown-prefix>
+                {{ section.settings.countdown_prefix | escape }}
+              </span>
+              <div class="cfs-countdown-boxes" role="timer" aria-live="off">
+                <span class="cfs-time-box" data-cfs-hours>01</span>
+                <span class="cfs-time-sep" aria-hidden="true">:</span>
+                <span class="cfs-time-box" data-cfs-minutes>23</span>
+                <span class="cfs-time-sep" aria-hidden="true">:</span>
+                <span class="cfs-time-box" data-cfs-seconds>45</span>
+              </div>
+              <span class="cfs-ended-pill" data-cfs-ended-pill hidden>
+                {{ section.settings.ended_session_status | escape }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {%- comment -%} SESSION ENDED BANNER {%- endcomment -%}
+        <div class="cfs-ended-banner" data-cfs-ended-banner hidden role="status">
+          <span>{{ section.settings.session_ended_message | escape }}</span>
+        </div>
+
+        <div class="cfs-live-region visually-hidden" aria-live="polite" data-cfs-live></div>
+
+        {%- comment -%} PRODUCTS GRID {%- endcomment -%}
+        <div class="cfs-grid">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign product = block.settings.product
+              assign variant = product.selected_or_first_available_variant
+              assign custom_img = block.settings.custom_image
+              assign card_img = custom_img | default: product.featured_image
+
+              assign card_title = block.settings.title_override | default: 'Produk Flash Sale'
+              assign promo_price_display = block.settings.demo_promo_price
+              assign compare_price_display = block.settings.demo_compare_price
+              assign discount_label = block.settings.discount_badge_override
+
+              if product != blank
+                assign card_title = product.title
+                assign promo_price_display = product.price | money
+                if product.compare_at_price > product.price
+                  assign compare_price_display = product.compare_at_price | money
+                  assign diff = product.compare_at_price | minus: product.price
+                  assign pct = diff | times: 100 | divided_by: product.compare_at_price
+                  assign discount_label = '-' | append: pct | append: '%'
+                else
+                  assign compare_price_display = ''
+                  assign discount_label = ''
+                endif
+              endif
+
+              assign total_stock = block.settings.total_stock | at_least: 1
+              assign remaining_stock = block.settings.remaining_stock
+              if block.settings.use_shopify_inventory and variant != blank and variant.inventory_management != blank
+                assign remaining_stock = variant.inventory_quantity | at_least: 0
+              endif
+
+              assign is_sold_out = false
+              if block.settings.force_sold_out or remaining_stock <= 0
+                assign is_sold_out = true
+                assign remaining_stock = 0
+              elsif product != blank and product.available == false
+                assign is_sold_out = true
+                assign remaining_stock = 0
+              endif
+
+              assign sold_qty = total_stock | minus: remaining_stock | at_least: 0
+              assign progress_pct = sold_qty | times: 100 | divided_by: total_stock | at_least: 8 | at_most: 100
+              if is_sold_out
+                assign progress_pct = 100
+              endif
+
+              assign stock_text = block.settings.stock_text_template | replace: '[remaining]', remaining_stock | replace: '[sold]', sold_qty
+              if is_sold_out and block.settings.sold_out_stock_text != blank
+                assign stock_text = block.settings.sold_out_stock_text
+              endif
+            -%}
+
+            <article
+              class="cfs-card{% if is_sold_out %} cfs-card--sold-out{% endif %}"
+              data-cfs-card
+              data-sold-out="{{ is_sold_out }}"
+              {{ block.shopify_attributes }}
+            >
+              <div
+                class="cfs-card-media"
+                style="background-color: {{ block.settings.image_bg_color }};"
+              >
+                {%- if product != blank -%}
+                  <a href="{{ product.url }}" class="cfs-media-link" aria-label="{{ card_title | escape }}">
+                {%- else -%}
+                  <div class="cfs-media-link">
+                {%- endif -%}
+
+                {%- if card_img != blank -%}
+                  {%- assign card_img_alt = card_img.alt | default: card_title -%}
+                  {{
+                    card_img
+                    | image_url: width: 640
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '240, 360, 480, 640',
+                      sizes: '(min-width: 990px) 25vw, 50vw',
+                      class: 'cfs-card-img',
+                      alt: card_img_alt
+                  }}
+                {%- else -%}
+                  <div class="cfs-card-placeholder" aria-hidden="true">
+                    <span class="cfs-ph-tag">{{ block.settings.placeholder_label | default: 'PRODUCT' | escape }}</span>
+                    <span class="cfs-ph-sub">{{ block.settings.placeholder_sub | default: 'Flash Deal' | escape }}</span>
+                  </div>
+                {%- endif -%}
+
+                {%- if product != blank -%}
+                  </a>
+                {%- else -%}
+                  </div>
+                {%- endif -%}
+
+                {%- if discount_label != blank -%}
+                  <span class="cfs-badge-discount">{{ discount_label | escape }}</span>
+                {%- endif -%}
+
+                {%- if block.settings.feature_tag != blank -%}
+                  <span class="cfs-badge-tag">{{ block.settings.feature_tag | escape }}</span>
+                {%- endif -%}
+
+                {%- if is_sold_out -%}
+                  <div class="cfs-soldout-overlay">
+                    <span class="cfs-soldout-pill">{{ section.settings.sold_out_overlay_label | escape }}</span>
+                    {%- if block.settings.sold_out_subtext != blank -%}
+                      <span class="cfs-soldout-sub">{{ block.settings.sold_out_subtext | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              </div>
+
+              <div class="cfs-card-body">
+                <h3 class="cfs-card-title">
+                  {%- if product != blank -%}
+                    <a href="{{ product.url }}" class="cfs-card-title-link">{{ card_title | escape }}</a>
+                  {%- else -%}
+                    <span>{{ card_title | escape }}</span>
+                  {%- endif -%}
+                </h3>
+
+                <div class="cfs-price-row">
+                  <span class="cfs-price-promo">{{ promo_price_display | escape }}</span>
+                  {%- if compare_price_display != blank -%}
+                    <del class="cfs-price-compare">{{ compare_price_display | escape }}</del>
+                  {%- endif -%}
+                </div>
+
+                <div class="cfs-stock-wrap">
+                  <div
+                    class="cfs-progress-track"
+                    role="progressbar"
+                    aria-valuenow="{{ progress_pct }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-label="{{ stock_text | escape }}"
+                  >
+                    <span
+                      class="cfs-progress-fill"
+                      style="width: {{ progress_pct }}%;"
+                    >&nbsp;</span>
+                  </div>
+                  <div class="cfs-stock-label">{{ stock_text | escape }}</div>
+                </div>
+
+                <button
+                  type="button"
+                  class="cfs-atc-btn"
+                  data-cfs-atc
+                  data-variant-id="{{ variant.id }}"
+                  data-demo-title="{{ card_title | escape }}"
+                  {% if is_sold_out %}disabled aria-disabled="true"{% endif %}
+                >
+                  {%- if is_sold_out -%}
+                    {{ section.settings.sold_out_label | escape }}
+                  {%- else -%}
+                    {{ section.settings.atc_label | escape }}
+                  {%- endif -%}
+                </button>
+              </div>
+            </article>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</exp-flash-sale>
+
+{% schema %}
+{
+  "name": "EXP Flash Sale",
+  "tag": "section",
+  "class": "exp-flash-sale-section",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header & Info Sesi"
+    },
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Anchor ID Section",
+      "default": "flash-sale",
+      "info": "Dapat digunakan sebagai target link #flash-sale dari Hero atau Announcement Bar."
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Teks Badge Flash Sale",
+      "default": "⚡ FLASH SALE"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Judul Section",
+      "default": "Rebutan Harga Miring Gajian!"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subjudul",
+      "default": "Stok terbatas tiap sesi — harga kembali normal saat waktu habis"
+    },
+    {
+      "type": "header",
+      "content": "Countdown & State Sesi"
+    },
+    {
+      "type": "select",
+      "id": "session_state",
+      "label": "State Sesi",
+      "default": "auto",
+      "options": [
+        { "value": "auto", "label": "Otomatis (Sesuai Waktu Berakhir Sesi)" },
+        { "value": "active", "label": "Paksa Sedang Berjalan" },
+        { "value": "ended", "label": "Paksa Sesi Berakhir" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "session_end_datetime",
+      "label": "Waktu Berakhir Sesi",
+      "info": "Format: YYYY-MM-DD HH:MM. Kosongkan untuk countdown sesi 01:23:45 live."
+    },
+    {
+      "type": "select",
+      "id": "timezone_offset",
+      "label": "Zona Waktu",
+      "default": "+07:00",
+      "options": [
+        { "value": "+07:00", "label": "WIB (UTC+7)" },
+        { "value": "+08:00", "label": "WITA (UTC+8)" },
+        { "value": "+09:00", "label": "WIT (UTC+9)" },
+        { "value": "+00:00", "label": "UTC (UTC+0)" },
+        { "value": "local", "label": "Waktu Lokal Pengunjung" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "countdown_prefix",
+      "label": "Teks Sebelum Countdown",
+      "default": "Sesi 12:00 berakhir dalam"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_session_tabs",
+      "label": "Tampilkan tab pilihan sesi",
+      "info": "Menampilkan tab Sesi Sedang Berjalan dan Sesi Berakhir.",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "active_session_name",
+      "label": "Nama Sesi Aktif",
+      "default": "Sesi 12:00"
+    },
+    {
+      "type": "text",
+      "id": "active_session_status",
+      "label": "Status Sesi Aktif",
+      "default": "Sedang Berjalan"
+    },
+    {
+      "type": "text",
+      "id": "ended_session_name",
+      "label": "Nama Sesi Sebelumnya (Berakhir)",
+      "default": "Sesi 09:00"
+    },
+    {
+      "type": "text",
+      "id": "ended_session_status",
+      "label": "Status Sesi Berakhir",
+      "default": "Sesi Berakhir"
+    },
+    {
+      "type": "text",
+      "id": "session_ended_message",
+      "label": "Pesan Banner Saat Sesi Berakhir",
+      "default": "⏰ Sesi Flash Sale ini telah berakhir. Harga kembali normal — nantikan sesi berikutnya!"
+    },
+    {
+      "type": "header",
+      "content": "Label Tombol & Status Produk"
+    },
+    {
+      "type": "text",
+      "id": "atc_label",
+      "label": "Label Tombol Tambah ke Keranjang",
+      "default": "+ Keranjang"
+    },
+    {
+      "type": "text",
+      "id": "adding_label",
+      "label": "Label Saat Menambahkan",
+      "default": "Menambahkan..."
+    },
+    {
+      "type": "text",
+      "id": "added_label",
+      "label": "Label Berhasil Ditambahkan",
+      "default": "✓ Ditambahkan"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_label",
+      "label": "Label Tombol Produk Habis",
+      "default": "Habis Terjual"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_overlay_label",
+      "label": "Badge Overlay Foto Produk Habis",
+      "default": "HABIS TERJUAL"
+    },
+    {
+      "type": "text",
+      "id": "session_ended_btn_label",
+      "label": "Label Tombol Saat Sesi Berakhir",
+      "default": "Sesi Berakhir"
+    },
+    {
+      "type": "header",
+      "content": "Layout, Warna & Spacing"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Background Full-Bleed (Selebar Layar)",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "outer_bg_color",
+      "label": "Background Luar (Mode Boxed)",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "panel_bg_start",
+      "label": "Warna Panel Flash Sale (Awal)",
+      "default": "#8E1035"
+    },
+    {
+      "type": "color",
+      "id": "panel_bg_end",
+      "label": "Warna Panel Flash Sale (Akhir)",
+      "default": "#A8163F"
+    },
+    {
+      "type": "color",
+      "id": "flash_badge_bg",
+      "label": "Warna Badge & Kotak Timer",
+      "default": "#FDE047"
+    },
+    {
+      "type": "color",
+      "id": "flash_badge_text",
+      "label": "Warna Teks Badge & Timer",
+      "default": "#18181B"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Warna Aksen (Harga & Tombol)",
+      "default": "#E11D48"
+    },
+    {
+      "type": "color",
+      "id": "accent_hover_color",
+      "label": "Warna Hover Tombol",
+      "default": "#BE123C"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Padding Atas Desktop",
+      "min": 8,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Padding Bawah Desktop",
+      "min": 8,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding Atas Mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding Bawah Mobile",
+      "min": 0,
+      "max": 60,
+      "step": 4,
+      "unit": "px",
+      "default": 12
+    }
+  ],
+  "blocks": [
+    {
+      "type": "flash_product",
+      "name": "Produk Flash Sale",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Pilih Produk Shopify",
+          "info": "Jika dipilih, foto, judul, harga, diskon, dan Add to Cart otomatis terhubung ke produk ini."
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Foto Kustom (Opsional)",
+          "info": "Menggantikan foto utama produk jika diisi."
+        },
+        {
+          "type": "color",
+          "id": "image_bg_color",
+          "label": "Warna Background Area Foto",
+          "default": "#FFF1F2"
+        },
+        {
+          "type": "text",
+          "id": "title_override",
+          "label": "Judul Produk (Override / Fallback)",
+          "default": "Brightening 10% Niacinamide + Peach Serum 30ml"
+        },
+        {
+          "type": "text",
+          "id": "demo_promo_price",
+          "label": "Harga Promo (Jika belum pilih produk)",
+          "default": "Rp49.000"
+        },
+        {
+          "type": "text",
+          "id": "demo_compare_price",
+          "label": "Harga Coret (Jika belum pilih produk)",
+          "default": "Rp119.000"
+        },
+        {
+          "type": "text",
+          "id": "discount_badge_override",
+          "label": "Badge Persen Diskon (Override)",
+          "default": "-59%",
+          "info": "Jika kosong dan produk Shopify memiliki Compare-at price, otomatis dihitung."
+        },
+        {
+          "type": "text",
+          "id": "feature_tag",
+          "label": "Tag Kanan Atas (Opsional)",
+          "default": "BPOM"
+        },
+        {
+          "type": "header",
+          "content": "Stok & Progress Bar"
+        },
+        {
+          "type": "checkbox",
+          "id": "use_shopify_inventory",
+          "label": "Gunakan stok real dari inventory Shopify",
+          "default": false
+        },
+        {
+          "type": "number",
+          "id": "total_stock",
+          "label": "Total Kuota Stok Sesi",
+          "default": 50
+        },
+        {
+          "type": "number",
+          "id": "remaining_stock",
+          "label": "Sisa Stok Manual",
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "stock_text_template",
+          "label": "Teks Progress Stok",
+          "default": "🔥 Segera Habis! Tersisa [remaining]",
+          "info": "Gunakan [remaining] untuk sisa stok dan [sold] untuk jumlah terjual."
+        },
+        {
+          "type": "checkbox",
+          "id": "force_sold_out",
+          "label": "Paksa State Habis Terjual (Sold Out)",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "sold_out_stock_text",
+          "label": "Teks Stok Saat Habis",
+          "default": "Stok Sesi Ini Habis (0 tersisa)"
+        },
+        {
+          "type": "text",
+          "id": "sold_out_subtext",
+          "label": "Subteks Overlay Habis (Opsional)",
+          "default": "100 pcs ludes dlm 4 mnt"
+        },
+        {
+          "type": "text",
+          "id": "placeholder_label",
+          "label": "Label Placeholder (Jika tanpa foto)",
+          "default": "NIACINAMIDE"
+        },
+        {
+          "type": "text",
+          "id": "placeholder_sub",
+          "label": "Sublabel Placeholder",
+          "default": "10% Bright"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "EXP Flash Sale",
+      "blocks": [
+        {
+          "type": "flash_product",
+          "settings": {
+            "title_override": "Brightening 10% Niacinamide + Peach Serum 30ml",
+            "demo_promo_price": "Rp49.000",
+            "demo_compare_price": "Rp119.000",
+            "discount_badge_override": "-59%",
+            "feature_tag": "BPOM",
+            "image_bg_color": "#FFE4E6",
+            "total_stock": 50,
+            "remaining_stock": 5,
+            "stock_text_template": "🔥 Segera Habis! Tersisa [remaining]",
+            "placeholder_label": "NIACINAMIDE",
+            "placeholder_sub": "10% Bright"
+          }
+        },
+        {
+          "type": "flash_product",
+          "settings": {
+            "title_override": "5X Ceramide Skin Barrier Moisture Gel 50g",
+            "demo_promo_price": "Rp59.000",
+            "demo_compare_price": "Rp129.000",
+            "discount_badge_override": "-54%",
+            "feature_tag": "HALAL",
+            "image_bg_color": "#D9F2FF",
+            "total_stock": 40,
+            "remaining_stock": 3,
+            "stock_text_template": "⚡ Rebutan! Tersisa [remaining]",
+            "placeholder_label": "5X CERAMIDE",
+            "placeholder_sub": "Barrier Gel"
+          }
+        },
+        {
+          "type": "flash_product",
+          "settings": {
+            "title_override": "Invisible Airy Sunscreen SPF 50+ PA++++ 40ml",
+            "demo_promo_price": "Rp39.000",
+            "demo_compare_price": "Rp98.000",
+            "discount_badge_override": "-60%",
+            "feature_tag": "SPF 50+",
+            "image_bg_color": "#FEF08A",
+            "total_stock": 160,
+            "remaining_stock": 12,
+            "stock_text_template": "Terjual [sold] • Tersisa [remaining]",
+            "placeholder_label": "UV SHIELD",
+            "placeholder_sub": "SPF 50+ PA++++"
+          }
+        },
+        {
+          "type": "flash_product",
+          "settings": {
+            "title_override": "Velvet Dewy Cushion SPF 35 — Natural Ivory",
+            "demo_promo_price": "Rp47.700",
+            "demo_compare_price": "Rp159.000",
+            "discount_badge_override": "-70%",
+            "feature_tag": "",
+            "image_bg_color": "#F3E8FF",
+            "total_stock": 100,
+            "remaining_stock": 0,
+            "force_sold_out": true,
+            "sold_out_stock_text": "Stok Sesi Ini Habis (0 tersisa)",
+            "sold_out_subtext": "100 pcs ludes dlm 4 mnt",
+            "placeholder_label": "CUSHION",
+            "placeholder_sub": "Flawless"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
