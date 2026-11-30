@@ -3,6 +3,20 @@
 
 {%- liquid
   assign section_id = section.id
+  assign image_ratio = section.settings.image_ratio | default: 'square'
+  assign image_fit = section.settings.image_fit | default: 'cover'
+  case image_ratio
+    when 'portrait_3_4'
+      assign media_ratio_css = '3 / 4'
+    when 'portrait_4_5'
+      assign media_ratio_css = '4 / 5'
+    when 'landscape'
+      assign media_ratio_css = '4 / 3'
+    when 'adapt'
+      assign media_ratio_css = 'auto'
+    else
+      assign media_ratio_css = '1 / 1'
+  endcase
 -%}
 
 {%- style -%}
@@ -14,6 +28,8 @@
     --cfs-badge-text: {{ section.settings.flash_badge_text }};
     --cfs-accent: {{ section.settings.accent_color }};
     --cfs-accent-hover: {{ section.settings.accent_hover_color }};
+    --cfs-media-ratio: {{ media_ratio_css }};
+    --cfs-media-fit: {{ image_fit }};
     --cfs-pad-top-desktop: {{ section.settings.padding_top_desktop }}px;
     --cfs-pad-bottom-desktop: {{ section.settings.padding_bottom_desktop }}px;
     --cfs-pad-top-mobile: {{ section.settings.padding_top_mobile }}px;
@@ -28,6 +44,7 @@
   data-session-state="{{ section.settings.session_state }}"
   data-end-time="{{ section.settings.session_end_datetime | escape }}"
   data-timezone="{{ section.settings.timezone_offset | escape }}"
+  data-show-days="{{ section.settings.show_days }}"
   data-atc-label="{{ section.settings.atc_label | escape }}"
   data-adding-label="{{ section.settings.adding_label | escape }}"
   data-added-label="{{ section.settings.added_label | escape }}"
@@ -86,11 +103,21 @@
                 {{ section.settings.countdown_prefix | escape }}
               </span>
               <div class="cfs-countdown-boxes" role="timer" aria-live="off">
-                <span class="cfs-time-box" data-cfs-hours>01</span>
-                <span class="cfs-time-sep" aria-hidden="true">:</span>
-                <span class="cfs-time-box" data-cfs-minutes>23</span>
-                <span class="cfs-time-sep" aria-hidden="true">:</span>
-                <span class="cfs-time-box" data-cfs-seconds>45</span>
+                <span class="cfs-time-unit" data-cfs-unit="days" {% unless section.settings.show_days %}hidden{% endunless %}>
+                  <span class="cfs-time-box" data-cfs-days>00</span>
+                  <span class="cfs-time-sep" aria-hidden="true">:</span>
+                </span>
+                <span class="cfs-time-unit">
+                  <span class="cfs-time-box" data-cfs-hours>01</span>
+                  <span class="cfs-time-sep" aria-hidden="true">:</span>
+                </span>
+                <span class="cfs-time-unit">
+                  <span class="cfs-time-box" data-cfs-minutes>23</span>
+                  <span class="cfs-time-sep" aria-hidden="true">:</span>
+                </span>
+                <span class="cfs-time-unit">
+                  <span class="cfs-time-box" data-cfs-seconds>45</span>
+                </span>
               </div>
               <span class="cfs-ended-pill" data-cfs-ended-pill hidden>
                 {{ section.settings.ended_session_status | escape }}
@@ -169,7 +196,7 @@
             >
               <div
                 class="cfs-card-media"
-                style="background-color: {{ block.settings.image_bg_color }};"
+                style="background-color: {{ block.settings.image_bg_color }};{% if image_ratio == 'adapt' %} aspect-ratio: {% if card_img != blank %}{{ card_img.aspect_ratio }}{% else %}1 / 1{% endif %};{% endif %}"
               >
                 {%- if product != blank -%}
                   <a href="{{ product.url }}" class="cfs-media-link" aria-label="{{ card_title | escape }}">
@@ -347,6 +374,13 @@
       ]
     },
     {
+      "type": "checkbox",
+      "id": "show_days",
+      "label": "Tampilkan kotak Hari (DD)",
+      "info": "Aktifkan untuk 4 kotak (Hari, Jam, Menit, Detik). Default 3 kotak (Jam, Menit, Detik).",
+      "default": false
+    },
+    {
       "type": "text",
       "id": "countdown_prefix",
       "label": "Teks Sebelum Countdown",
@@ -438,6 +472,29 @@
       "id": "full_width",
       "label": "Background Full-Bleed (Selebar Layar)",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Rasio Gambar Produk",
+      "default": "square",
+      "options": [
+        { "value": "adapt", "label": "Sesuai Foto Asli (Adapt)" },
+        { "value": "portrait_3_4", "label": "Portrait (3:4)" },
+        { "value": "portrait_4_5", "label": "Portrait (4:5)" },
+        { "value": "square", "label": "Square (1:1)" },
+        { "value": "landscape", "label": "Landscape (4:3)" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Mode Tampilan Foto",
+      "default": "cover",
+      "options": [
+        { "value": "cover", "label": "Cover (Isi penuh area)" },
+        { "value": "contain", "label": "Contain (Utuh tanpa terpotong)" }
+      ]
     },
     {
       "type": "color",

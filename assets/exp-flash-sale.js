@@ -23,6 +23,8 @@ if (!customElements.get('exp-flash-sale')) {
       this.destroy();
 
       this.panelEl = this.querySelector('[data-cfs-panel]');
+      this.daysUnitEl = this.querySelector('[data-cfs-unit="days"]');
+      this.daysEl = this.querySelector('[data-cfs-days]');
       this.hoursEl = this.querySelector('[data-cfs-hours]');
       this.minutesEl = this.querySelector('[data-cfs-minutes]');
       this.secondsEl = this.querySelector('[data-cfs-seconds]');
@@ -31,6 +33,7 @@ if (!customElements.get('exp-flash-sale')) {
       this.liveRegion = this.querySelector('[data-cfs-live]');
 
       this.sessionState = this.dataset.sessionState || 'auto';
+      this.showDays = this.dataset.showDays === 'true';
       this.endMs = this.parseDateTime(this.dataset.endTime, this.dataset.timezone);
       this.fallbackEndMs = Date.now() + (1 * 3600 + 23 * 60 + 45) * 1000;
       this.selectedTab = this.sessionState === 'ended' ? 'ended' : 'active';
@@ -127,10 +130,15 @@ if (!customElements.get('exp-flash-sale')) {
         }
       }
 
-      const hours = Math.floor(diffSeconds / 3600);
+      const days = Math.floor(diffSeconds / 86400);
+      const hours = this.showDays
+        ? Math.floor((diffSeconds % 86400) / 3600)
+        : Math.floor(diffSeconds / 3600);
       const minutes = Math.floor((diffSeconds % 3600) / 60);
       const seconds = diffSeconds % 60;
 
+      if (this.daysUnitEl) this.daysUnitEl.hidden = !this.showDays;
+      if (this.daysEl) this.daysEl.textContent = this.pad(days);
       if (this.hoursEl) this.hoursEl.textContent = this.pad(hours);
       if (this.minutesEl) this.minutesEl.textContent = this.pad(minutes);
       if (this.secondsEl) this.secondsEl.textContent = this.pad(seconds);
