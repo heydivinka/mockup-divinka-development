@@ -211,7 +211,7 @@
         "terms_toggle_label": "Lihat S&K",
         "timezone_offset": "+07:00",
         "columns_desktop": 4,
-        "section_bg_color": "#FFFAF8",
+        "section_bg_color": "#fffaf8",
         "card_bg_color": "#ffffff",
         "heading_color": "#18181b",
         "subtext_color": "#71717a",
@@ -308,11 +308,11 @@
         "heading": "",
         "columns_desktop": 6,
         "columns_mobile": "3",
-        "section_bg_color": "#FFFAF8",
-        "card_bg_color": "#FFFFFF",
-        "title_color": "#18181B",
-        "pill_bg_color": "#FFF1F2",
-        "pill_text_color": "#D41442",
+        "section_bg_color": "#fffaf8",
+        "card_bg_color": "#ffffff",
+        "title_color": "#18181b",
+        "pill_bg_color": "#fff1f2",
+        "pill_text_color": "#d41442",
         "padding_top_desktop": 24,
         "padding_bottom_desktop": 40,
         "padding_top_mobile": 12,
@@ -420,8 +420,9 @@
         "heading": "Rebutan Harga Miring Gajian!",
         "subtitle": "Stok terbatas tiap sesi — harga kembali normal saat waktu habis",
         "session_state": "auto",
-        "session_end_datetime": "2026-12-12 23:59",
+        "session_end_datetime": "2026-12-01 23:59",
         "timezone_offset": "+07:00",
+        "show_days": true,
         "countdown_prefix": "Sesi 12:00 berakhir dalam",
         "show_session_tabs": true,
         "active_session_name": "Sesi 12:00",
@@ -436,6 +437,8 @@
         "sold_out_overlay_label": "HABIS TERJUAL",
         "session_ended_btn_label": "Sesi Berakhir",
         "full_width": true,
+        "image_ratio": "adapt",
+        "image_fit": "cover",
         "outer_bg_color": "#ffffff",
         "panel_bg_start": "#aa133b",
         "panel_bg_end": "#880d2e",
@@ -452,7 +455,49 @@
     "exp_bundle_BecLMr": {
       "type": "exp-bundle",
       "blocks": {
-        "bundle_item_nxRLjb": {
+        "bundle_item_EHp46w": {
+          "type": "bundle_item",
+          "settings": {
+            "product": "atlas-waffle-hoodie",
+            "category_label": "FACIAL WASH",
+            "title_override": "Low pH Gentle Amino Cleanser 100ml",
+            "short_name": "Cleanser",
+            "demo_price_amount": 75000,
+            "demo_price_display": "Rp75.000",
+            "fallback_emoji": "🧴",
+            "thumb_bg_color": "#fff1f2",
+            "preselected": false
+          }
+        },
+        "bundle_item_iyRKP6": {
+          "type": "bundle_item",
+          "settings": {
+            "product": "atlas-waffle-hoodie-1",
+            "category_label": "FACIAL WASH",
+            "title_override": "Low pH Gentle Amino Cleanser 100ml",
+            "short_name": "Cleanser",
+            "demo_price_amount": 75000,
+            "demo_price_display": "Rp75.000",
+            "fallback_emoji": "🧴",
+            "thumb_bg_color": "#fff1f2",
+            "preselected": false
+          }
+        },
+        "bundle_item_E7aLan": {
+          "type": "bundle_item",
+          "settings": {
+            "product": "womens-essential-sweatpant-2",
+            "category_label": "FACIAL WASH",
+            "title_override": "Low pH Gentle Amino Cleanser 100ml",
+            "short_name": "Cleanser",
+            "demo_price_amount": 75000,
+            "demo_price_display": "Rp75.000",
+            "fallback_emoji": "🧴",
+            "thumb_bg_color": "#fff1f2",
+            "preselected": false
+          }
+        },
+        "bundle_item_NCkgCz": {
           "type": "bundle_item",
           "settings": {
             "product": "womens-mariam-tank",
@@ -462,73 +507,16 @@
             "demo_price_amount": 75000,
             "demo_price_display": "Rp75.000",
             "fallback_emoji": "🧴",
-            "thumb_bg_color": "#ffe4e6",
-            "preselected": false
-          }
-        },
-        "bundle_item_MBzmAt": {
-          "type": "bundle_item",
-          "settings": {
-            "product": "womens-mariam-tank-1",
-            "category_label": "TONER ESSENCE",
-            "title_override": "PHA + Rose Hydrating Glow Toner 120ml",
-            "short_name": "Toner",
-            "demo_price_amount": 85000,
-            "demo_price_display": "Rp85.000",
-            "fallback_emoji": "💧",
-            "thumb_bg_color": "#e0f2fe",
-            "preselected": false
-          }
-        },
-        "bundle_item_BDTgwQ": {
-          "type": "bundle_item",
-          "settings": {
-            "product": "womens-mariam-tank-3",
-            "category_label": "SERUM FAVORIT",
-            "title_override": "2% Salicylic + Centella Acne Serum 30ml",
-            "short_name": "Serum",
-            "demo_price_amount": 90000,
-            "demo_price_display": "Rp90.000",
-            "fallback_emoji": "🧪",
-            "thumb_bg_color": "#ecfdf5",
-            "preselected": false
-          }
-        },
-        "bundle_item_HwRfPc": {
-          "type": "bundle_item",
-          "settings": {
-            "product": "womens-tefnut-cargo-pants",
-            "category_label": "LIP CARE",
-            "title_override": "Peptide Juicy Lip Tint — Shade Guava",
-            "short_name": "Lip Tint",
-            "demo_price_amount": 79000,
-            "demo_price_display": "Rp79.000",
-            "fallback_emoji": "💄",
-            "thumb_bg_color": "#fce7f3",
-            "preselected": false
-          }
-        },
-        "bundle_item_fpgebT": {
-          "type": "bundle_item",
-          "settings": {
-            "product": "tefnut-beach-short-copy",
-            "category_label": "MASKER WAJAH",
-            "title_override": "Mugwort Pore Clarifying Clay Stick 40g",
-            "short_name": "Clay Stick",
-            "demo_price_amount": 89000,
-            "demo_price_display": "Rp89.000",
-            "fallback_emoji": "🌿",
-            "thumb_bg_color": "#dcfce7",
+            "thumb_bg_color": "#fff1f2",
             "preselected": false
           }
         }
       },
       "block_order": [
-        "bundle_item_nxRLjb",
-        "bundle_item_MBzmAt",
-        "bundle_item_BDTgwQ",
-        "bundle_item_HwRfPc",
-        "bundle_item_fpgebT"
+        "bundle_item_EHp46w",
+        "bundle_item_iyRKP6",
+        "bundle_item_E7aLan",
+        "bundle_item_NCkgCz"
       ],
       "name": "EXP Bundle Builder",
       "settings": {
@@ -537,7 +525,8 @@
         "heading": "Pilih 3 Produk, Hemat 15% + Gratis Box Hampers!",
         "description": "Bebas racik skincare rutin atau kado sahabat. Pilih tepat <strong>3 produk</strong> di bawah untuk membuka harga spesial bundle.",
         "required_count": 3,
-        "discount_percent": 15,
+        "enable_discount": false,
+        "discount_percent": 80,
         "summary_title": "📦 Kotak Hampers Kamu",
         "choice_counter_prefix": "Your choice",
         "slot_placeholder_prefix": "Produk",
@@ -634,12 +623,14 @@
         "columns_desktop": 3,
         "products_per_tab": 6,
         "show_rating": true,
+        "image_ratio": "square",
+        "image_fit": "cover",
         "atc_label": "+ Keranjang",
         "adding_label": "Menambahkan...",
         "added_label": "✓ Ditambahkan",
         "sold_out_label": "Habis Terjual",
         "show_view_all": true,
-        "default_view_all_label": "Lihat semua 48+ produk promo →",
+        "default_view_all_label": "Selengkapnya",
         "default_view_all_url": "",
         "section_bg_color": "#fffaf8",
         "card_bg_color": "#ffffff",
