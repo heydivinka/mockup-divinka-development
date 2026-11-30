@@ -11,6 +11,10 @@
   else
     assign discount_percent = 0
   endif
+  assign discount_code = ''
+  if enable_discount
+    assign discount_code = section.settings.discount_code | strip
+  endif
   assign default_money_format = shop.money_format | default: 'Rp{{amount_no_decimals_with_comma_separator}}' | strip_html | strip
   assign money_sample = 100025 | money | strip_html | strip
   assign zero_money_display = 0 | money | strip_html | strip
@@ -41,6 +45,7 @@
   data-required-count="{{ required_count }}"
   data-enable-discount="{{ enable_discount }}"
   data-discount-percent="{{ discount_percent }}"
+  data-discount-code="{{ discount_code | escape }}"
   data-money-format="{{ default_money_format | escape }}"
   data-money-sample="{{ money_sample | escape }}"
   data-currency-code="{{ cart.currency.iso_code | default: shop.currency | escape }}"
@@ -333,7 +338,13 @@
       "step": 1,
       "unit": "%",
       "default": 15,
-      "info": "Pastikan diskon otomatis Shopify (Automatic Discount / Bundle) juga dikonfigurasi di Shopify Admin agar potongan aktif di checkout."
+      "info": "Samakan persentase ini dengan nilai diskon pada Kode Diskon di Shopify Admin agar tampilan estimasi cocok dengan Cart & Checkout."
+    },
+    {
+      "type": "text",
+      "id": "discount_code",
+      "label": "Kode Diskon Shopify Admin",
+      "info": "Isi kode diskon yang dibuat di Shopify Admin > Discounts (mis. BUNDLE15). Kode otomatis diterapkan ke Cart & Checkout saat klik Add All to Cart."
     },
     {
       "type": "header",

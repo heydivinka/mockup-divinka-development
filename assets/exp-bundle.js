@@ -27,6 +27,7 @@ if (!customElements.get('exp-bundle')) {
       this.discountPercent = this.enableDiscount
         ? Math.max(0, Math.min(90, parseFloat(this.dataset.discountPercent) || 0))
         : 0;
+      this.discountCode = this.enableDiscount ? (this.dataset.discountCode || '').trim() : '';
       this.moneyFormat = this.dataset.moneyFormat || 'Rp{{amount_no_decimals_with_comma_separator}}';
       this.moneySampleSpec = this.parseMoneySample(this.dataset.moneySample || '');
       this.bundleTitle = this.dataset.bundleTitle || 'Custom Hampers Bundle';
@@ -370,14 +371,20 @@ if (!customElements.get('exp-bundle')) {
       }
 
       const cart = document.querySelector('cart-notification') || document.querySelector('cart-drawer');
-      const payload = { items: shopifyLineItems };
+      const hasDiscountCode = Boolean(this.enableDiscount && this.discountCode);
+      const sectionIds =
+        cart && typeof cart.getSectionsToRender === 'function'
+          ? cart.getSectionsToRender().map((s) => s.id)
+          : null;
 
-      if (cart && typeof cart.getSectionsToRender === 'function') {
-        payload.sections = cart.getSectionsToRender().map((s) => s.id);
-        payload.sections_url = window.location.pathname;
-        if (typeof cart.setActiveElement === 'function') {
-          cart.setActiveElement(this.submitBtn);
-        }
+      if (cart && typeof cart.setActiveElement === 'function') {
+        cart.setActiveElement(this.submitBtn);
+      }
+
+      const addPayload = { items: shopifyLineItems };
+      if (!hasDiscountCode && sectionIds) {
+        addPayload.sections = sectionIds;
+        addPayload.sections_url = window.location.pathname;
       }
 
       try {
@@ -388,32 +395,106 @@ if (!customElements.get('exp-bundle')) {
             'Content-Type': 'application/json',
             Accept: 'application/json',
           },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(addPayload),
         });
-        const data = await response.json();
+        const addData = await response.json();
 
-        if (!response.ok || data.status) {
-          throw new Error(data.description || data.message || 'Gagal menambahkan bundle ke keranjang.');
+        if (!response.ok || addData.status) {
+          throw new Error(addData.description || addData.message || 'Gagal menambahkan bundle ke keranjang.');
+        }
+
+        let finalData = addData;
+        let finalSections = addData.sections;
+
+        if (hasDiscountCode) {
+          const updateUrl = `${(window.routes && window.routes.cart_update_url) || '/cart/update'}.js`;
+          const updatePayload = { discount: this.discountCode };
+          if (sectionIds) {
+            updatePayload.sections = sectionIds;
+            updatePayload.sections_url = window.location.pathname;
+          }
+
+          try {
+            const updateRes = await fetch(updateUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+              },
+              body: JSON.stringify(updatePayload),
+            });
+            const updateData = await updateRes.json();
+
+            if (updateRes.ok && !updateData.status) {
+              finalData = updateData;
+              if (updateData.sections) {
+                finalSections = updateData.sections;
+              }
+              if (Array.isArray(updateData.discount_codes)) {
+                const matched = updateData.discount_codes.find(
+                  (d) => d.code && d.code.toUpperCase() === this.discountCode.toUpperCase()
+                );
+                if (matched && matched.applicable === false) {
+                  console.warn(
+                    `[ExpBundle] Kode diskon "${this.discountCode}" belum memenuhi syarat di Shopify Admin (cek produk/koleksi atau min. kuantitas).`
+                  );
+                }
+              }
+            } else {
+              const root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+              await fetch(`${root}discount/${encodeURIComponent(this.discountCode)}`, {
+                credentials: 'same-origin',
+              });
+            }
+          } catch (discountErr) {
+            console.warn('[ExpBundle] Gagal menerapkan kode diskon via /cart/update.js:', discountErr);
+            try {
+              const root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+              await fetch(`${root}discount/${encodeURIComponent(this.discountCode)}`, {
+                credentials: 'same-origin',
+              });
+            } catch (_fallbackErr) {
+              // Abaikan jika fallback gagal; item tetap berhasil masuk keranjang
+            }
+          }
         }
 
         if (cart && typeof cart.renderContents === 'function') {
-          if (cart.classList.contains('is-empty')) cart.classList.remove('is-empty');
-          const renderPayload = data.items
-            ? { ...data, key: data.items[0]?.key, id: data.items[0]?.id }
-            : data;
-          cart.renderContents(renderPayload);
+          if (!finalSections && sectionIds && sectionIds.length > 0) {
+            try {
+              const secRes = await fetch(
+                `${window.location.pathname}?sections=${encodeURIComponent(sectionIds.join(','))}`
+              );
+              if (secRes.ok) finalSections = await secRes.json();
+            } catch (_secErr) {
+              // Tetap lanjutkan tanpa menghentikan state sukses
+            }
+          }
+          if (finalSections) {
+            if (cart.classList.contains('is-empty')) cart.classList.remove('is-empty');
+            const firstAdded = addData.items ? addData.items[0] : addData;
+            const renderPayload = {
+              ...finalData,
+              sections: finalSections,
+              key: firstAdded?.key,
+              id: firstAdded?.id,
+            };
+            cart.renderContents(renderPayload);
+          }
         }
 
         if (typeof window.publish === 'function' && window.PUB_SUB_EVENTS && window.PUB_SUB_EVENTS.cartUpdate) {
           window.publish(window.PUB_SUB_EVENTS.cartUpdate, {
             source: 'exp-bundle',
-            cartData: data,
+            cartData: finalData,
           });
         }
 
         this.isSuccess = true;
         if (this.liveRegion) {
-          this.liveRegion.textContent = 'Semua produk bundle berhasil ditambahkan ke keranjang.';
+          this.liveRegion.textContent = hasDiscountCode
+            ? `Semua produk bundle berhasil ditambahkan ke keranjang dengan kode diskon ${this.discountCode}.`
+            : 'Semua produk bundle berhasil ditambahkan ke keranjang.';
         }
       } catch (error) {
         console.error('[ExpBundle]', error);
