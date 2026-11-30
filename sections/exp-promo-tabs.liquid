@@ -6,6 +6,20 @@
   assign layout_mode = section.settings.layout_mode | default: 'grid'
   assign cols_desktop = section.settings.columns_desktop | default: 3
   assign products_limit = section.settings.products_per_tab | default: 6
+  assign image_ratio = section.settings.image_ratio | default: 'square'
+  assign image_fit = section.settings.image_fit | default: 'cover'
+  case image_ratio
+    when 'portrait_3_4'
+      assign media_ratio_css = '3 / 4'
+    when 'portrait_4_5'
+      assign media_ratio_css = '4 / 5'
+    when 'landscape'
+      assign media_ratio_css = '4 / 3'
+    when 'adapt'
+      assign media_ratio_css = 'auto'
+    else
+      assign media_ratio_css = '1 / 1'
+  endcase
 -%}
 
 {%- style -%}
@@ -18,6 +32,8 @@
     --cpt-heading-color: {{ section.settings.heading_color }};
     --cpt-text-color: {{ section.settings.text_color }};
     --cpt-cols-desktop: {{ cols_desktop }};
+    --cpt-media-ratio: {{ media_ratio_css }};
+    --cpt-media-fit: {{ image_fit }};
     --cpt-pad-top-desktop: {{ section.settings.padding_top_desktop }}px;
     --cpt-pad-bottom-desktop: {{ section.settings.padding_bottom_desktop }}px;
     --cpt-pad-top-mobile: {{ section.settings.padding_top_mobile }}px;
@@ -156,7 +172,12 @@
                   -%}
 
                   <article class="cpt-card">
-                    <div class="cpt-card-media">
+                    <div
+                      class="cpt-card-media"
+                      {% if image_ratio == 'adapt' %}
+                        style="aspect-ratio: {% if product.featured_image != blank %}{{ product.featured_image.aspect_ratio }}{% else %}1 / 1{% endif %};"
+                      {% endif %}
+                    >
                       <a href="{{ product.url }}" class="cpt-media-link" aria-label="{{ product.title | escape }}">
                         {%- if product.featured_image != blank -%}
                           {%- assign prod_img_alt = product.featured_image.alt | default: product.title -%}
@@ -240,7 +261,10 @@
                   {%- assign cols = row | split: '|' -%}
                   {%- if sample_cat == 'all' or cols[1] == sample_cat -%}
                     <article class="cpt-card">
-                      <div class="cpt-card-media" style="background-color: {{ cols[4] }};">
+                      <div
+                        class="cpt-card-media"
+                        style="background-color: {{ cols[4] }};{% if image_ratio == 'adapt' %} aspect-ratio: 1 / 1;{% endif %}"
+                      >
                         <div class="cpt-media-link">
                           <span class="cpt-demo-emoji" aria-hidden="true">{{ cols[5] }}</span>
                         </div>
@@ -363,6 +387,29 @@
       "id": "show_rating",
       "label": "Tampilkan rating produk (jika tersedia)",
       "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Rasio Gambar Produk",
+      "default": "square",
+      "options": [
+        { "value": "adapt", "label": "Sesuai Foto Asli (Adapt)" },
+        { "value": "portrait_3_4", "label": "Portrait (3:4)" },
+        { "value": "portrait_4_5", "label": "Portrait (4:5)" },
+        { "value": "square", "label": "Square (1:1)" },
+        { "value": "landscape", "label": "Landscape (4:3)" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Mode Tampilan Foto",
+      "default": "cover",
+      "options": [
+        { "value": "cover", "label": "Cover (Isi penuh area)" },
+        { "value": "contain", "label": "Contain (Utuh tanpa terpotong)" }
+      ]
     },
     {
       "type": "header",
