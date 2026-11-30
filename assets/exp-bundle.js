@@ -23,8 +23,12 @@ if (!customElements.get('exp-bundle')) {
       this.destroy();
 
       this.requiredCount = Math.max(2, parseInt(this.dataset.requiredCount, 10) || 3);
-      this.discountPercent = Math.max(0, Math.min(90, parseFloat(this.dataset.discountPercent) || 0));
+      this.enableDiscount = this.dataset.enableDiscount !== 'false';
+      this.discountPercent = this.enableDiscount
+        ? Math.max(0, Math.min(90, parseFloat(this.dataset.discountPercent) || 0))
+        : 0;
       this.moneyFormat = this.dataset.moneyFormat || 'Rp{{amount_no_decimals_with_comma_separator}}';
+      this.moneySampleSpec = this.parseMoneySample(this.dataset.moneySample || '');
       this.bundleTitle = this.dataset.bundleTitle || 'Custom Hampers Bundle';
 
       this.selectLabel = this.dataset.selectLabel || '+ Pilih';
@@ -68,6 +72,31 @@ if (!customElements.get('exp-bundle')) {
       this.render();
     }
 
+    parseMoneySample(sample) {
+      if (!sample) return null;
+      const withDecimals = sample.match(/^(.*?)1([^\d]?)000([^\d])25(.*)$/);
+      if (withDecimals) {
+        return {
+          prefix: withDecimals[1],
+          thousands: withDecimals[2],
+          decimal: withDecimals[3],
+          precision: 2,
+          suffix: withDecimals[4],
+        };
+      }
+      const noDecimals = sample.match(/^(.*?)1([^\d]?)000(.*)$/);
+      if (noDecimals) {
+        return {
+          prefix: noDecimals[1],
+          thousands: noDecimals[2],
+          decimal: '',
+          precision: 0,
+          suffix: noDecimals[3],
+        };
+      }
+      return null;
+    }
+
     formatNumberWithDelimiters(number, precision, thousands, decimal) {
       const fixed = (Number(number) / 100).toFixed(precision);
       const parts = fixed.split('.');
@@ -77,6 +106,12 @@ if (!customElements.get('exp-bundle')) {
     }
 
     formatMoney(cents) {
+      if (this.moneySampleSpec) {
+        const { prefix, thousands, decimal, precision, suffix } = this.moneySampleSpec;
+        const formatted = this.formatNumberWithDelimiters(cents, precision, thousands, decimal);
+        return `${prefix}${formatted}${suffix}`;
+      }
+
       const format = this.moneyFormat || 'Rp{{amount_no_decimals_with_comma_separator}}';
       const tokenRegex = /\{\{\s*(\w+)\s*\}\}/;
       const match = format.match(tokenRegex);

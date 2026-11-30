@@ -4,8 +4,16 @@
 {%- liquid
   assign section_id = section.id
   assign required_count = section.settings.required_count | default: 3 | at_least: 2 | at_most: 5
-  assign discount_percent = section.settings.discount_percent | default: 15 | at_least: 0 | at_most: 90
-  assign default_money_format = shop.money_format | default: 'Rp{{amount_no_decimals_with_comma_separator}}'
+  assign enable_discount = section.settings.enable_discount
+  assign raw_discount = section.settings.discount_percent | default: 0 | at_least: 0 | at_most: 90
+  if enable_discount and raw_discount > 0
+    assign discount_percent = raw_discount
+  else
+    assign discount_percent = 0
+  endif
+  assign default_money_format = shop.money_format | default: 'Rp{{amount_no_decimals_with_comma_separator}}' | strip_html | strip
+  assign money_sample = 100025 | money | strip_html | strip
+  assign zero_money_display = 0 | money | strip_html | strip
 -%}
 
 {%- style -%}
@@ -31,8 +39,10 @@
   id="{{ section.settings.anchor_id | default: 'bundle-builder' | escape }}"
   data-section-id="{{ section_id }}"
   data-required-count="{{ required_count }}"
+  data-enable-discount="{{ enable_discount }}"
   data-discount-percent="{{ discount_percent }}"
   data-money-format="{{ default_money_format | escape }}"
+  data-money-sample="{{ money_sample | escape }}"
   data-currency-code="{{ cart.currency.iso_code | default: shop.currency | escape }}"
   data-bundle-title="{{ section.settings.summary_title | default: 'Custom Hampers Bundle' | escape }}"
   data-select-label="{{ section.settings.select_btn_label | escape }}"
@@ -87,12 +97,14 @@
                 assign item_title = product.title
                 assign item_short = product.title | truncate: 18, ''
                 assign item_category = product.type | default: product.vendor
-                assign item_price_cents = product.price
-                assign item_price_display = product.price | money
+                assign item_price_cents = variant.price | default: product.price
+                assign item_price_display = item_price_cents | money
               endif
 
               assign is_unavailable = false
               if product != blank and product.available == false
+                assign is_unavailable = true
+              elsif product != blank and variant != blank and variant.available == false
                 assign is_unavailable = true
               endif
             -%}
@@ -200,18 +212,22 @@
                 </div>
               {%- endif -%}
 
-              <div class="cbb-price-row">
-                <span class="cbb-price-key">{{ section.settings.normal_price_label | escape }}</span>
-                <span class="cbb-price-val cbb-price-val--normal" data-cbb-normal-total>Rp0</span>
-              </div>
+              {%- if discount_percent > 0 -%}
+                <div class="cbb-price-row">
+                  <span class="cbb-price-key">{{ section.settings.normal_price_label | escape }}</span>
+                  <span class="cbb-price-val cbb-price-val--normal" data-cbb-normal-total>{{ zero_money_display | escape }}</span>
+                </div>
+              {%- endif -%}
 
               <div class="cbb-price-row cbb-price-row--bundle">
                 <span class="cbb-price-key">
                   {{ section.settings.bundle_price_label | escape }}
-                  <span class="cbb-discount-tag">(-{{ discount_percent }}%)</span>
+                  {%- if discount_percent > 0 -%}
+                    <span class="cbb-discount-tag">(-{{ discount_percent }}%)</span>
+                  {%- endif -%}
                 </span>
                 <span class="cbb-bundle-total-group">
-                  <span class="cbb-price-val cbb-price-val--bundle" data-cbb-bundle-total>Rp0</span>
+                  <span class="cbb-price-val cbb-price-val--bundle" data-cbb-bundle-total>{{ zero_money_display | escape }}</span>
                   <span class="cbb-savings-pill" data-cbb-savings hidden></span>
                 </span>
               </div>
@@ -300,6 +316,13 @@
       "max": 5,
       "step": 1,
       "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_discount",
+      "label": "Aktifkan Diskon Bundle",
+      "default": true,
+      "info": "Nonaktifkan jika bundle tanpa potongan persen (total mengikuti harga normal produk di katalog Shopify)."
     },
     {
       "type": "range",
