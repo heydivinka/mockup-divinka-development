@@ -25,6 +25,14 @@
           }
         }
       }
+    },
+    "exp_bundle_BecLMr": {
+      "settings": {
+        "accent_color": "#1DE131",
+        "accent_dark_color": "#D7718A",
+        "success_color": "#3BAA87"
+      },
+      "blocks": {}
     }
   }
 }
