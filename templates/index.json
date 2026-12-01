@@ -100,7 +100,7 @@
         "expired_cta_label": "Lihat Koleksi Terbaru",
         "cta_link": "",
         "social_proof_text": "🔥 <strong>3.420+ paket</strong> terjual hari ini di seluruh Indonesia",
-        "mobile_image_first": true,
+        "mobile_image_first": false,
         "top_badge_label": "DISKON S/D",
         "top_badge_value": "70%",
         "bottom_badge_title": "✓ BISA COD",
