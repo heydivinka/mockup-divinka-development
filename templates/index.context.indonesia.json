@@ -12,5 +12,19 @@
     "market": "indonesia"
   },
   "parent": "index.json",
-  "sections": {}
+  "sections": {
+    "exp_flash_sale_N8hLpV": {
+      "settings": {
+        "session_end_datetime": "2026-12-31 23:59",
+        "show_days": true
+      },
+      "blocks": {
+        "flash_product_izELMp": {
+          "settings": {
+            "use_shopify_inventory": true
+          }
+        }
+      }
+    }
+  }
 }
