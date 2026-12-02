@@ -130,7 +130,6 @@
           <div class="cch-media-card">
             {%- if desktop_img != blank -%}
               {%- assign desktop_img_alt = desktop_img.alt | default: section.settings.eyebrow_text -%}
-              {%- assign mobile_img_alt = mobile_img.alt | default: section.settings.eyebrow_text -%}
               <div class="cch-media-img cch-media-img--desktop">
                 {{
                   desktop_img
@@ -143,21 +142,9 @@
                     alt: desktop_img_alt
                 }}
               </div>
-              <div class="cch-media-img cch-media-img--mobile">
-                {{
-                  mobile_img
-                  | image_url: width: 900
-                  | image_tag:
-                    loading: 'eager',
-                    fetchpriority: 'high',
-                    widths: '360, 540, 720, 900',
-                    sizes: '100vw',
-                    alt: mobile_img_alt
-                }}
-              </div>
             {%- else -%}
               {%- assign brand_short = shop.name | split: '-' | first | split: ' ' | first | default: 'GLOW' -%}
-              <div class="cch-placeholder" aria-hidden="true">
+              <div class="cch-placeholder{% if mobile_img != blank %} cch-placeholder--desktop-only{% endif %}" aria-hidden="true">
                 <div class="cch-ph-item">
                   <span class="cch-ph-cap cch-ph-cap--white">&nbsp;</span>
                   <div class="cch-placeholder-bottle cch-placeholder-bottle--left">
@@ -183,6 +170,22 @@
                     <span class="cch-ph-name">Ceramide<br>Barrier Gel</span>
                   </div>
                 </div>
+              </div>
+            {%- endif -%}
+
+            {%- if mobile_img != blank -%}
+              {%- assign mobile_img_alt = mobile_img.alt | default: section.settings.eyebrow_text -%}
+              <div class="cch-media-img cch-media-img--mobile">
+                {{
+                  mobile_img
+                  | image_url: width: 900
+                  | image_tag:
+                    loading: 'eager',
+                    fetchpriority: 'high',
+                    widths: '360, 540, 720, 900',
+                    sizes: '100vw',
+                    alt: mobile_img_alt
+                }}
               </div>
             {%- endif -%}
 

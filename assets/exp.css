@@ -574,7 +574,8 @@ a.cac-link:focus-visible {
 .cch-media-img img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  min-height: 100%;
   object-fit: cover;
 }
 
@@ -828,7 +829,8 @@ a.cac-link:focus-visible {
     padding: var(--cch-pad-top-mobile, 20px) 16px var(--cch-pad-bottom-mobile, 28px);
   }
 
-  .cch-media-img--desktop {
+  .cch-media-img--desktop,
+  .cch-placeholder--desktop-only {
     display: none;
   }
 
