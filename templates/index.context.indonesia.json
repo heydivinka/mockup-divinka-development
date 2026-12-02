@@ -1,0 +1,38 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "context": {
+    "market": "indonesia"
+  },
+  "parent": "index.json",
+  "sections": {
+    "exp_flash_sale_N8hLpV": {
+      "settings": {
+        "session_end_datetime": "2026-12-31 23:59",
+        "show_days": true
+      },
+      "blocks": {
+        "flash_product_izELMp": {
+          "settings": {
+            "use_shopify_inventory": true
+          }
+        }
+      }
+    },
+    "exp_bundle_BecLMr": {
+      "settings": {
+        "accent_color": "#1DE131",
+        "accent_dark_color": "#D7718A",
+        "success_color": "#3BAA87"
+      },
+      "blocks": {}
+    }
+  }
+}
